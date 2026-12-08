@@ -1,0 +1,3927 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ponto de Virada: Simulador Socioambiental Vivo</title>
+  <style>
+    :root {
+      --bg-app: #07111c;
+      --bg-panel: #0e1a2b;
+      --bg-card: #14243b;
+      --bg-card-hover: #1b304e;
+      --border-subtle: rgba(148, 163, 184, 0.18);
+      --border-strong: rgba(148, 163, 184, 0.38);
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --text-dim: #94a3b8;
+
+      --emerald: #10b981;
+      --emerald-bg: rgba(16, 185, 129, 0.18);
+      --sky: #38bdf8;
+      --sky-bg: rgba(56, 189, 248, 0.18);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.18);
+      --rose: #ef4444;
+      --rose-bg: rgba(239, 68, 68, 0.18);
+      --violet: #a78bfa;
+      --violet-bg: rgba(167, 139, 250, 0.18);
+
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --shadow-lg: 0 14px 34px -8px rgba(0, 0, 0, 0.65);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at 50% 0%, #132a46 0%, var(--bg-app) 72%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.5); }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.3); border-radius: 99px; }
+
+    /* ================= TELA INICIAL ================= */
+    .overlay-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 140;
+      background: rgba(5, 10, 18, 0.92);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .overlay-screen.hidden { display: none; }
+
+    .briefing-card {
+      max-width: 960px;
+      width: 100%;
+      background: linear-gradient(160deg, #112238 0%, #0a1320 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 26px 30px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.85);
+      animation: fadeUp 0.35s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .pill-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: var(--emerald-bg);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      margin-bottom: 10px;
+    }
+
+    .main-title {
+      font-size: clamp(1.75rem, 3.8vw, 2.65rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #f8fafc 0%, #38bdf8 50%, #34d399 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 4px;
+    }
+
+    .sub-hero {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #7dd3fc;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 18px;
+      max-width: 820px;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 11px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 680px) {
+      .mode-grid { grid-template-columns: 1fr; }
+      .briefing-card { padding: 18px; }
+    }
+
+    .mode-btn {
+      background: var(--bg-card);
+      border: 2px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      text-align: left;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-btn:hover { background: var(--bg-card-hover); border-color: var(--border-strong); transform: translateY(-1px); }
+    .mode-btn.active {
+      border-color: var(--emerald);
+      background: rgba(16, 185, 129, 0.14);
+      box-shadow: 0 0 0 1px var(--emerald);
+    }
+
+    .mode-badge {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 99px;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+    }
+
+    .mode-btn strong { display: block; font-size: 0.98rem; margin-bottom: 4px; color: #f8fafc; }
+    .mode-btn span { display: block; font-size: 0.8rem; color: var(--text-muted); }
+
+    .btn-cta {
+      width: 100%;
+      padding: 15px 22px;
+      border-radius: var(--radius-md);
+      border: none;
+      font-size: 1.04rem;
+      font-weight: 900;
+      color: #03111a;
+      background: linear-gradient(135deg, #34d399 0%, #38bdf8 100%);
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.2s ease;
+      box-shadow: 0 10px 26px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-cta:hover { filter: brightness(1.07); transform: translateY(-1px); }
+
+    /* ================= LAYOUT PRINCIPAL ================= */
+    .shell {
+      max-width: 1540px;
+      margin: 0 auto;
+      padding: 10px 14px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 15px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #10b981, #0284c7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      flex-shrink: 0;
+    }
+
+    .brand h1 { font-size: 1.04rem; font-weight: 900; letter-spacing: -0.01em; }
+    .brand p { font-size: 0.76rem; color: var(--text-muted); }
+
+    .timeline-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border-strong);
+      padding: 7px 14px;
+      border-radius: 999px;
+    }
+
+    .timeline-text {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--sky);
+      white-space: nowrap;
+    }
+
+    .timeline-track {
+      width: 110px;
+      height: 8px;
+      background: rgba(148, 163, 184, 0.22);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .timeline-fill {
+      height: 100%;
+      width: 3.3%;
+      background: linear-gradient(90deg, #38bdf8, #10b981);
+      transition: width 0.35s ease;
+    }
+
+    .audio-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-ghost {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 7px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-ghost:hover { background: var(--bg-card-hover); border-color: var(--border-strong); }
+    .btn-ghost.active-pill { border-color: var(--emerald); color: #6ee7b7; background: rgba(16, 185, 129, 0.14); }
+
+    .vol-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .vol-wrap input[type="range"] {
+      width: 60px;
+      accent-color: #10b981;
+      cursor: pointer;
+    }
+
+    /* ================= BANNER DA CONSELHEIRA GAIA ================= */
+    .gaia-banner {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.18) 0%, rgba(56, 189, 248, 0.16) 100%);
+      border: 1px solid rgba(52, 211, 153, 0.5);
+      border-radius: var(--radius-md);
+      padding: 10px 15px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.12);
+    }
+
+    .gaia-banner.hidden { display: none; }
+
+    .gaia-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      min-width: 250px;
+    }
+
+    .gaia-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #34d399, #0ea5e9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+
+    .gaia-text strong { display: block; font-size: 0.83rem; color: #6ee7b7; margin-bottom: 1px; }
+    .gaia-text p { font-size: 0.81rem; color: #f1f5f9; }
+    .gaia-actions { display: flex; align-items: center; gap: 8px; }
+
+    /* ================= TERMÔMETRO SOCIAL EM TEMPO REAL ================= */
+    .social-thermo-bar {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 9px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .social-thermo-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .social-thermo-title {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mood-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .mood-badge {
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 99px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .mb-happy { background: var(--emerald-bg); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.35); }
+    .mb-neutral { background: var(--sky-bg); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.35); }
+    .mb-stressed { background: var(--amber-bg); color: #fcd34d; border: 1px solid rgba(245,158,11,0.35); }
+
+    .social-progress-wrap {
+      flex: 1;
+      min-width: 180px;
+      max-width: 340px;
+      height: 10px;
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 99px;
+      overflow: hidden;
+      display: flex;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .sp-seg-happy { background: #10b981; height: 100%; transition: width 0.35s ease; }
+    .sp-seg-neutral { background: #38bdf8; height: 100%; transition: width 0.35s ease; }
+    .sp-seg-stressed { background: #f59e0b; height: 100%; transition: width 0.35s ease; }
+
+    /* ================= TOAST DE MEDALHAS ================= */
+    .medal-toast {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 160;
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border: 2px solid #fbbf24;
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.85);
+      transform: translateX(135%);
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      max-width: 340px;
+    }
+
+    .medal-toast.show { transform: translateX(0); }
+    .medal-toast-icon {
+      font-size: 1.7rem;
+      background: rgba(251, 191, 36, 0.16);
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* ================= 5 PAINÉIS DE INDICADORES ================= */
+    .hud-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 1180px) { .hud-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 680px) { .hud-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .hud-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 13px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.25s ease;
+    }
+
+    .hud-card.critical {
+      border-color: rgba(239, 68, 68, 0.85);
+      box-shadow: inset 0 0 20px rgba(239, 68, 68, 0.18);
+      animation: pulseAlert 1.8s infinite;
+    }
+
+    @keyframes pulseAlert {
+      0%, 100% { border-color: rgba(239, 68, 68, 0.45); }
+      50% { border-color: rgba(239, 68, 68, 0.95); }
+    }
+
+    .hud-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .hud-title { font-size: 0.74rem; font-weight: 800; color: var(--text-muted); }
+
+    .status-pill {
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 99px;
+      text-transform: uppercase;
+    }
+
+    .st-great { background: var(--emerald-bg); color: #6ee7b7; }
+    .st-ok { background: var(--sky-bg); color: #7dd3fc; }
+    .st-warn { background: var(--amber-bg); color: #fcd34d; }
+    .st-crit { background: var(--rose-bg); color: #fca5a5; }
+
+    .hud-main {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .hud-val { font-size: 1.35rem; font-weight: 900; letter-spacing: -0.02em; }
+    .hud-meta { font-size: 0.7rem; color: var(--text-dim); text-align: right; line-height: 1.25; }
+
+    .hud-bar {
+      width: 100%;
+      height: 6px;
+      background: rgba(15, 23, 42, 0.95);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .hud-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.4s ease, background-color 0.3s ease;
+    }
+
+    /* ================= ÁREA CENTRAL: MAPA + PAINEL DIREITO ================= */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.52fr 1fr;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 1080px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .card-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .layers-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 9px;
+    }
+
+    .layer-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .layer-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      padding: 5px 9px;
+      border-radius: var(--radius-sm);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .layer-btn:hover { color: var(--text-main); border-color: var(--border-strong); }
+    .layer-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--sky);
+      border-color: var(--sky);
+    }
+
+    .bubble-mode-select {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: #f8fafc;
+      padding: 5px 9px;
+      border-radius: var(--radius-sm);
+      font-size: 0.73rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9.4;
+      min-height: 330px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: #08111c;
+    }
+
+    .canvas-container.shake { animation: screenShake 0.45s ease; }
+
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-5px, 3px); }
+      40% { transform: translate(5px, -3px); }
+      60% { transform: translate(-4px, -2px); }
+      80% { transform: translate(4px, 2px); }
+    }
+
+    #worldCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+    }
+
+    .layer-caption-overlay {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      right: 8px;
+      background: rgba(6, 11, 18, 0.85);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 6px 11px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.73rem;
+      pointer-events: none;
+    }
+
+    .caption-title { font-weight: 800; color: var(--sky); }
+    .caption-desc { color: #e2e8f0; }
+
+    /* ================= CARTÃO DO CIDADÃO (INSPETOR INTERATIVO) ================= */
+    .citizen-inspector-card {
+      background: linear-gradient(145deg, rgba(20, 36, 59, 0.96), rgba(11, 21, 36, 0.98));
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+      margin-bottom: 10px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+    }
+
+    .cit-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .cit-identity {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .cit-avatar-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      flex-shrink: 0;
+    }
+
+    .cit-identity strong { display: block; font-size: 0.88rem; color: #f8fafc; }
+    .cit-identity span { display: block; font-size: 0.73rem; color: #7dd3fc; font-weight: 600; }
+
+    .cit-thought {
+      background: rgba(6, 11, 18, 0.65);
+      border-left: 3px solid #34d399;
+      padding: 6px 9px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-style: italic;
+      color: #f1f5f9;
+      margin-bottom: 7px;
+    }
+
+    .cit-metrics-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    /* ================= PAINEL DIREITO ABAS ================= */
+    .right-tabs {
+      display: flex;
+      gap: 4px;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 8px;
+      margin-bottom: 9px;
+      flex-wrap: wrap;
+    }
+
+    .rtab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      padding: 5px 9px;
+      border-radius: var(--radius-sm);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .rtab-btn:hover { color: var(--text-main); background: rgba(148, 163, 184, 0.08); }
+    .rtab-btn.active {
+      background: var(--bg-card);
+      color: #6ee7b7;
+      border-color: var(--border-strong);
+    }
+
+    .rtab-pane {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .rtab-pane.active { display: flex; }
+
+    .lot-header-card {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      margin-bottom: 8px;
+    }
+
+    .lot-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+
+    .lot-title-row h3 { font-size: 0.89rem; font-weight: 800; color: #f8fafc; }
+    .lot-biome-tag {
+      font-size: 0.67rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--sky-bg);
+      color: var(--sky);
+    }
+
+    .lot-status-text { font-size: 0.77rem; color: var(--text-muted); }
+
+    .build-options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 235px;
+      overflow-y: auto;
+      padding-right: 3px;
+    }
+
+    .build-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      transition: border-color 0.2s;
+    }
+
+    .build-item:hover { border-color: var(--sky); }
+    .build-item.current-installed {
+      border-color: var(--emerald);
+      background: rgba(16, 185, 129, 0.1);
+    }
+
+    .build-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .build-name { font-size: 0.84rem; font-weight: 800; color: #f8fafc; }
+    .build-cost {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+    }
+
+    .na-pratica-box {
+      background: rgba(6, 11, 18, 0.55);
+      border-left: 3px solid var(--sky);
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 0.74rem;
+      color: #e2e8f0;
+    }
+
+    .build-stats { display: flex; flex-wrap: wrap; gap: 4px; }
+
+    .mini-tag {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    .mini-pos { background: var(--emerald-bg); color: #6ee7b7; }
+    .mini-neg { background: var(--rose-bg); color: #fca5a5; }
+    .mini-neu { background: var(--sky-bg); color: #7dd3fc; }
+
+    .btn-build {
+      align-self: flex-end;
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-build:hover:not(:disabled) { background: var(--emerald); color: #03111a; }
+    .btn-build:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-demolish { border-color: rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.16); color: #fca5a5; }
+    .btn-demolish:hover:not(:disabled) { background: var(--rose); color: #fff; }
+
+    /* Medalhas Grid */
+    .medals-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      max-height: 245px;
+      overflow-y: auto;
+    }
+
+    .medal-card {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 9px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      opacity: 0.5;
+    }
+
+    .medal-card.unlocked {
+      opacity: 1;
+      border-color: #fbbf24;
+      background: rgba(251, 191, 36, 0.1);
+    }
+
+    .medal-card-ico { font-size: 1.4rem; flex-shrink: 0; }
+    .medal-card strong { display: block; font-size: 0.76rem; color: #f8fafc; }
+    .medal-card span { display: block; font-size: 0.69rem; color: var(--text-muted); }
+
+    /* Gráfico */
+    .chart-wrap {
+      flex: 1;
+      min-height: 185px;
+      background: rgba(7, 13, 22, 0.8);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px;
+    }
+
+    #telemetrySvg { width: 100%; height: 100%; min-height: 175px; display: block; }
+
+    .chart-legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 6px;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+
+    .scroll-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 245px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .stack-item {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 7px 9px;
+      font-size: 0.75rem;
+    }
+
+    .stack-item.border-emerald { border-left: 3px solid var(--emerald); }
+    .stack-item.border-amber { border-left: 3px solid var(--amber); }
+    .stack-item.border-rose { border-left: 3px solid var(--rose); background: rgba(239, 68, 68, 0.08); }
+
+    /* ================= PAINEL INFERIOR: 3 ESCOLHAS ANUAIS ================= */
+    .policies-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 13px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .policies-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 11px;
+    }
+
+    .policies-header h2 { font-size: 0.98rem; font-weight: 900; }
+    .policies-header span { font-size: 0.78rem; color: var(--text-muted); }
+
+    .policies-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 11px;
+    }
+
+    @media (max-width: 980px) { .policies-grid { grid-template-columns: 1fr; } }
+
+    .p-card {
+      background: linear-gradient(180deg, var(--bg-card) 0%, #0e1929 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 9px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .p-card:hover:not(.locked) {
+      transform: translateY(-2px);
+      border-color: var(--sky);
+    }
+
+    .p-card.locked { opacity: 0.52; filter: grayscale(0.35); }
+
+    .p-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+
+    .p-cat {
+      font-size: 0.67rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: var(--violet-bg);
+      color: #ddd6fe;
+    }
+
+    .p-cost { font-size: 0.75rem; font-weight: 800; padding: 3px 8px; border-radius: 5px; }
+    .p-cost.out { background: var(--rose-bg); color: #fca5a5; }
+    .p-cost.in { background: var(--emerald-bg); color: #6ee7b7; }
+    .p-cost.zero { background: rgba(148, 163, 184, 0.16); color: #e2e8f0; }
+
+    .p-title { font-size: 0.94rem; font-weight: 800; margin-bottom: 4px; color: #f8fafc; }
+    .p-desc { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 7px; }
+
+    .p-effects {
+      background: rgba(6, 11, 18, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: var(--radius-sm);
+      padding: 7px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .p-badges { display: flex; flex-wrap: wrap; gap: 4px; }
+
+    .p-delayed {
+      font-size: 0.72rem;
+      color: #cbd5e1;
+      border-top: 1px dashed rgba(148, 163, 184, 0.22);
+      padding-top: 5px;
+    }
+
+    .btn-enact {
+      width: 100%;
+      padding: 9px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.16);
+      color: #e0f2fe;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-enact:hover:not(:disabled) {
+      background: linear-gradient(135deg, #0284c7, #10b981);
+      color: #03111a;
+      border-color: transparent;
+    }
+
+    .btn-enact:disabled { cursor: not-allowed; opacity: 0.5; }
+
+    /* ================= MODAL DE RELATÓRIO CIENTÍFICO ================= */
+    .modal-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(3, 7, 13, 0.84);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .modal-wrap.hidden { display: none; }
+
+    .report-modal {
+      max-width: 680px;
+      width: 100%;
+      background: #0e1929;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.88);
+      animation: fadeUp 0.28s ease;
+    }
+
+    .report-modal.extreme {
+      border-color: rgba(239, 68, 68, 0.78);
+      box-shadow: 0 0 44px rgba(239, 68, 68, 0.24);
+    }
+
+    .report-modal.calm { border-color: rgba(16, 185, 129, 0.6); }
+
+    .rep-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .rep-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 13px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.7rem;
+      flex-shrink: 0;
+    }
+
+    .rep-head h3 { font-size: 1.2rem; font-weight: 900; }
+    .rep-head span { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; }
+
+    .rep-body-text { font-size: 0.91rem; color: #e2e8f0; margin-bottom: 12px; }
+    .rep-impacts { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+
+    .diag-box {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-left: 4px solid var(--amber);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 0.81rem;
+      color: #fde68a;
+    }
+
+    .diag-box.good {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.35);
+      border-left-color: var(--emerald);
+      color: #a7f3d0;
+    }
+
+    .sci-box {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      border-left: 4px solid var(--sky);
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+      margin-bottom: 16px;
+    }
+
+    .sci-box strong {
+      display: block;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--sky);
+      margin-bottom: 4px;
+    }
+
+    .sci-box p { font-size: 0.81rem; color: #cbd5e1; }
+
+    /* ================= TELA FINAL ================= */
+    .end-card {
+      max-width: 840px;
+      width: 100%;
+      background: linear-gradient(165deg, #102036 0%, #08101c 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      box-shadow: 0 28px 75px rgba(0, 0, 0, 0.9);
+      animation: fadeUp 0.35s ease;
+    }
+
+    .end-kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 9px;
+      margin: 14px 0;
+    }
+
+    .end-kpi {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      text-align: center;
+    }
+
+    .end-kpi strong { display: block; font-size: 1.18rem; font-weight: 900; }
+    .end-kpi span { font-size: 0.71rem; color: var(--text-muted); }
+
+    .end-chart-box {
+      height: 175px;
+      background: rgba(6, 11, 18, 0.85);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 8px;
+      margin-bottom: 16px;
+    }
+
+    #endTelemetrySvg { width: 100%; height: 100%; }
+  </style>
+</head>
+<body>
+
+  <!-- ================= TOAST DE CONQUISTA (MEDALHAS) ================= -->
+  <div id="medalToast" class="medal-toast">
+    <div class="medal-toast-icon" id="toastMedalIcon">🏆</div>
+    <div>
+      <div style="font-size:0.68rem; font-weight:800; color:#fbbf24; text-transform:uppercase; letter-spacing:0.05em;">Medalha Conquistada!</div>
+      <strong id="toastMedalTitle" style="font-size:0.9rem; color:#f8fafc; display:block;">Mestre dos Rios Voadores</strong>
+      <span id="toastMedalDesc" style="font-size:0.74rem; color:#cbd5e1;">Descrição da conquista</span>
+    </div>
+  </div>
+
+  <!-- ================= TELA INICIAL ================= -->
+  <div id="startOverlay" class="overlay-screen">
+    <div class="briefing-card">
+      <div class="pill-tag">🌍 Simulação Interativa • 2026–2056</div>
+      <h1 class="main-title">PONTO DE VIRADA</h1>
+      <div class="sub-hero">Simulador Socioambiental Vivo</div>
+      <p class="subtitle">
+        Gerencie a <strong>Bacia do Vale Verde</strong> ao longo de 30 anos e acompanhe de perto a vida das <strong>pessoinhas</strong> que moram, trabalham e passeiam pela cidade! Veja como cada obra humana muda a temperatura das ruas, a qualidade do ar, as chuvas e as emoções dos moradores em tempo real.
+      </p>
+
+      <div class="mode-grid" id="modeSelector">
+        <button type="button" class="mode-btn active" data-mode="explorer">
+          <span class="mode-badge" style="background:rgba(16,185,129,0.2); color:#6ee7b7;">🌱 Ideal para Começar</span>
+          <strong>🌱 Modo Explorador (Fácil)</strong>
+          <span>Orçamento alto (R$ 320M), clima mais suave e cidadãos otimistas. Ideal para aprender e experimentar sem pressão.</span>
+        </button>
+
+        <button type="button" class="mode-btn" data-mode="manager">
+          <span class="mode-badge" style="background:rgba(56,189,248,0.2); color:#7dd3fc;">⚖️ Estratégia Padrão</span>
+          <strong>⚖️ Modo Gestor (Equilibrado)</strong>
+          <span>O desafio padrão de 30 anos (R$ 220M) equilibrando economia, clima e felicidade da população.</span>
+        </button>
+
+        <button type="button" class="mode-btn" data-mode="sandbox">
+          <span class="mode-badge" style="background:rgba(167,139,250,0.2); color:#ddd6fe;">🎨 Liberdade Total</span>
+          <strong>🎨 Modo Criativo / Livre (Sandbox)</strong>
+          <span>Orçamento infinito, sem Game Over, liberdade total para construir, testar obras humanas e observar o comportamento das pessoinhas.</span>
+        </button>
+
+        <button type="button" class="mode-btn" data-mode="realistic">
+          <span class="mode-badge" style="background:rgba(245,158,11,0.2); color:#fcd34d;">🔬 Alta Fidelidade</span>
+          <strong>🔬 Modo Realista (Desafio Científico)</strong>
+          <span>Inércia climática rigorosa, ilhas de calor intensas, demanda hídrica realista e cidadãos exigentes.</span>
+        </button>
+      </div>
+
+      <button type="button" id="btnStart" class="btn-cta">
+        Iniciar Simulação (Com Trilha Sonora Ambiente) →
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= CENTRO DE COMANDO PRINCIPAL ================= -->
+  <div class="shell">
+    <!-- Barra Superior -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">🌍</div>
+        <div>
+          <h1>Ponto de Virada</h1>
+          <p id="scenSubtitle">Modo Explorador • Bacia do Vale Verde (2026)</p>
+        </div>
+      </div>
+
+      <div class="timeline-box">
+        <span class="timeline-text" id="hudYear">Ano 1 / 30 (2026)</span>
+        <div class="timeline-track">
+          <div class="timeline-fill" id="hudYearBar"></div>
+        </div>
+      </div>
+
+      <div class="audio-controls">
+        <button type="button" class="btn-ghost active-pill" id="btnMusic">🎵 Música: On</button>
+        <button type="button" class="btn-ghost active-pill" id="btnSfx">🔊 Efeitos: On</button>
+        <div class="vol-wrap" title="Volume Geral">
+          <span>🔉</span>
+          <input type="range" id="volSlider" min="0" max="100" value="65" />
+        </div>
+        <button type="button" class="btn-ghost" id="btnReset">↺ Trocar Modo</button>
+      </div>
+    </header>
+
+    <!-- Banner Tutorial Interativo da Conselheira Gaia -->
+    <div class="gaia-banner" id="gaiaBanner">
+      <div class="gaia-left">
+        <div class="gaia-avatar">🌿</div>
+        <div class="gaia-text">
+          <strong id="gaiaStepTitle">Conselheira Gaia — Passo 1 de 3: Observe as Pessoinhas na Cidade</strong>
+          <p id="gaiaStepDesc">Clique em qualquer pessoinha caminhando pela cidade ou parques para ler seus pensamentos, ver o calor local e acompanhar seu humor!</p>
+        </div>
+      </div>
+      <div class="gaia-actions">
+        <button type="button" class="btn-ghost" id="btnGaiaNext">Próxima Dica →</button>
+        <button type="button" class="btn-ghost" id="btnGaiaSkip">Entendi ✓</button>
+      </div>
+    </div>
+
+    <!-- Termômetro Social em Tempo Real -->
+    <div class="social-thermo-bar">
+      <div class="social-thermo-left">
+        <span class="social-thermo-title">👥 Termômetro Social (<span id="totalCitizensCount">38</span> Cidadãos):</span>
+        <div class="mood-pills">
+          <span class="mood-badge mb-happy" id="moodHappyPct">😄 Felizes: 68%</span>
+          <span class="mood-badge mb-neutral" id="moodNeutralPct">😊 Tranquilos: 24%</span>
+          <span class="mood-badge mb-stressed" id="moodStressedPct">🥵 Com Calor / Estressados: 8%</span>
+        </div>
+      </div>
+      <div class="social-progress-wrap" title="Distribuição do humor em tempo real na cidade">
+        <div class="sp-seg-happy" id="segHappy" style="width:68%;"></div>
+        <div class="sp-seg-neutral" id="segNeutral" style="width:24%;"></div>
+        <div class="sp-seg-stressed" id="segStressed" style="width:8%;"></div>
+      </div>
+    </div>
+
+    <!-- 5 Painéis Superiores -->
+    <section class="hud-grid">
+      <div class="hud-card" id="cardTemp">
+        <div class="hud-head">
+          <span class="hud-title">🌡️ Temperatura Global</span>
+          <span class="status-pill st-ok" id="pillTemp">Estável</span>
+        </div>
+        <div class="hud-main">
+          <span class="hud-val" id="valTemp">+1.18°C</span>
+          <span class="hud-meta" id="metaTemp">418 ppm CO₂<br>Ilha Calor: +1.2°C</span>
+        </div>
+        <div class="hud-bar"><div class="hud-bar-fill" id="barTemp" style="width:25%; background:#10b981;"></div></div>
+      </div>
+
+      <div class="hud-card" id="cardWater">
+        <div class="hud-head">
+          <span class="hud-title">💧 Reserva Hídrica</span>
+          <span class="status-pill st-great" id="pillWater">Excelente</span>
+        </div>
+        <div class="hud-main">
+          <span class="hud-val" id="valWater">76%</span>
+          <span class="hud-meta" id="metaWater">Balanço: +0.5%/ano<br>Rios Voadores: Ativos</span>
+        </div>
+        <div class="hud-bar"><div class="hud-bar-fill" id="barWater" style="width:76%; background:#38bdf8;"></div></div>
+      </div>
+
+      <div class="hud-card" id="cardEcon">
+        <div class="hud-head">
+          <span class="hud-title">💰 Orçamento</span>
+          <span class="status-pill st-great" id="pillEcon">Excelente</span>
+        </div>
+        <div class="hud-main">
+          <span class="hud-val" id="valEcon">R$ 320M</span>
+          <span class="hud-meta" id="metaEcon">Renda: +R$ 24M/ano<br>Energia: +30 MW</span>
+        </div>
+        <div class="hud-bar"><div class="hud-bar-fill" id="barEcon" style="width:65%; background:#10b981;"></div></div>
+      </div>
+
+      <div class="hud-card" id="cardPop">
+        <div class="hud-head">
+          <span class="hud-title">😊 Aprovação Popular</span>
+          <span class="status-pill st-great" id="pillPop">Excelente</span>
+        </div>
+        <div class="hud-main">
+          <span class="hud-val" id="valPop">72%</span>
+          <span class="hud-meta" id="metaPop">Ar: Puro<br>Humor: Muito Bom</span>
+        </div>
+        <div class="hud-bar"><div class="hud-bar-fill" id="barPop" style="width:72%; background:#a78bfa;"></div></div>
+      </div>
+
+      <div class="hud-card" id="cardRisk">
+        <div class="hud-head">
+          <span class="hud-title">⚠️ Risco Climático</span>
+          <span class="status-pill st-great" id="pillRisk">Baixo</span>
+        </div>
+        <div class="hud-main">
+          <span class="hud-val" id="valRisk">16%</span>
+          <span class="hud-meta" id="metaRisk">Floresta: 65%<br>Solo Verde: 64%</span>
+        </div>
+        <div class="hud-bar"><div class="hud-bar-fill" id="barRisk" style="width:16%; background:#10b981;"></div></div>
+      </div>
+    </section>
+
+    <!-- Workspace Central: Mapa Canvas Vivo + Cartão do Cidadão & Construtor -->
+    <section class="workspace">
+      <div class="card-panel">
+        <div class="layers-bar">
+          <div class="layer-buttons" id="layerButtons">
+            <button type="button" class="layer-btn active" data-layer="realistic">🌍 Visão Realista</button>
+            <button type="button" class="layer-btn" data-layer="thermal">🌡️ Mapa Térmico (°C)</button>
+            <button type="button" class="layer-btn" data-layer="hydro">💧 Ciclo Hídrico & Rios Voadores</button>
+            <button type="button" class="layer-btn" data-layer="carbon">☁️ Balanço de Carbono (CO₂)</button>
+          </div>
+          <select id="bubbleModeSelect" class="bubble-mode-select" title="Exibição das emoções das pessoinhas">
+            <option value="auto">💬 Emoções: Automático</option>
+            <option value="all">😄 Emoções: Mostrar Todas</option>
+            <option value="minimal">🔹 Emoções: Discreto</option>
+          </select>
+        </div>
+
+        <div class="canvas-container" id="canvasContainer">
+          <canvas id="worldCanvas"></canvas>
+          <div class="layer-caption-overlay">
+            <span class="caption-title" id="layerCaptionTitle">🌍 Visão Realista do Território</span>
+            <span class="caption-desc" id="layerCaptionDesc">Clique nas pessoinhas para ouvir seus pensamentos ou nos círculos [+] para construir!</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Painel Direito: Cartão do Cidadão + Abas de Construção/Medalhas/Gráfico -->
+      <div class="card-panel">
+        <!-- Cartão do Cidadão Selecionado -->
+        <div class="citizen-inspector-card" id="citizenInspector">
+          <div class="cit-top">
+            <div class="cit-identity">
+              <div class="cit-avatar-badge" id="citMoodEmoji">😄</div>
+              <div>
+                <strong id="citName">Camila Mendes (29 anos)</strong>
+                <span id="citRole">Engenheira Solar • Praça Central</span>
+              </div>
+            </div>
+            <button type="button" class="btn-ghost active-pill" id="btnFollowCitizen" style="padding:5px 9px; font-size:0.72rem;">
+              🎯 Seguindo no Mapa
+            </button>
+          </div>
+          <div class="cit-thought" id="citThought">
+            "As árvores da cidade-esponja e os painéis solares deixaram nossa vizinhança fresquinha e cheia de vida!"
+          </div>
+          <div class="cit-metrics-row">
+            <span id="citLocalTemp">🌡️ Microclima local: <strong>25.4°C</strong> (Agradável)</span>
+            <span id="citLocalAir">🍃 Ar: <strong>Limpo</strong></span>
+            <span style="color:#7dd3fc;">👆 Clique em qualquer cidadão no mapa</span>
+          </div>
+        </div>
+
+        <div class="right-tabs" id="rightTabs">
+          <button type="button" class="rtab-btn active" data-rtab="paneEngineering">🏗️ Construir no Mapa</button>
+          <button type="button" class="rtab-btn" data-rtab="paneMedals">🏆 Medalhas (<span id="medalCount">0</span>/8)</button>
+          <button type="button" class="rtab-btn" data-rtab="paneTelemetry">📈 Gráfico 30 Anos</button>
+          <button type="button" class="rtab-btn" data-rtab="paneLog">📋 Diário</button>
+        </div>
+
+        <!-- Aba 1: Construções no Lote Selecionado -->
+        <div class="rtab-pane active" id="paneEngineering">
+          <div class="lot-header-card">
+            <div class="lot-title-row">
+              <h3 id="lotTitle">Lote 9 — Centro da Cidade</h3>
+              <span class="lot-biome-tag" id="lotZoneTag">Metrópole Urbana</span>
+            </div>
+            <p class="lot-status-text" id="lotStatusText">Clique em qualquer círculo no mapa para transformar aquele espaço.</p>
+          </div>
+          <div class="build-options-list" id="buildOptionsList"></div>
+        </div>
+
+        <!-- Aba 2: Medalhas Criativas -->
+        <div class="rtab-pane" id="paneMedals">
+          <div class="medals-grid" id="medalsGrid"></div>
+        </div>
+
+        <!-- Aba 3: Gráfico Histórico -->
+        <div class="rtab-pane" id="paneTelemetry">
+          <div class="chart-wrap">
+            <svg id="telemetrySvg" viewBox="0 0 460 190" preserveAspectRatio="none"></svg>
+          </div>
+          <div class="chart-legend-row">
+            <span><i class="dot" style="background:#ef4444;"></i>Temperatura (+°C)</span>
+            <span><i class="dot" style="background:#38bdf8;"></i>Reserva Hídrica (%)</span>
+            <span><i class="dot" style="background:#a78bfa;"></i>Aprovação (%)</span>
+            <span><i class="dot" style="background:#f59e0b;"></i>Risco Climático (%)</span>
+          </div>
+        </div>
+
+        <!-- Aba 4: Diário -->
+        <div class="rtab-pane" id="paneLog">
+          <div class="scroll-stack" id="logStack"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Painel Inferior: 3 Escolhas Anuais -->
+    <section class="policies-panel">
+      <div class="policies-header">
+        <h2>🧭 Escolha 1 Ação Estratégica para o <span id="policyTurnLabel" style="color:var(--sky);">Ano 1 (2026)</span></h2>
+        <span>Construa obras no mapa acima à vontade e depois escolha uma das 3 cartas abaixo para avançar o ano.</span>
+      </div>
+      <div class="policies-grid" id="policiesGrid"></div>
+    </section>
+  </div>
+
+  <!-- ================= MODAL DE RELATÓRIO CIENTÍFICO ================= -->
+  <div id="reportModalWrap" class="modal-wrap hidden">
+    <div class="report-modal" id="reportModalCard">
+      <div class="rep-head">
+        <div class="rep-icon" id="repIcon">🌤️</div>
+        <div>
+          <span id="repTag" style="color:var(--sky);">Resumo do Ano 1</span>
+          <h3 id="repTitle">Relatório Climático Anual</h3>
+        </div>
+      </div>
+
+      <p class="rep-body-text" id="repNarrative"></p>
+      <div class="rep-impacts" id="repImpacts"></div>
+
+      <div class="diag-box" id="repDiagnosis"></div>
+
+      <div class="sci-box">
+        <strong>🔬 Explicação Científica (Por que isso aconteceu?)</strong>
+        <p id="repScience"></p>
+      </div>
+
+      <button type="button" id="btnNextTurn" class="btn-cta">
+        Avançar para o Próximo Ano →
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= TELA FINAL ================= -->
+  <div id="endOverlay" class="overlay-screen hidden">
+    <div class="end-card">
+      <div class="pill-tag" id="endPill">Resultado da Simulação</div>
+      <h2 class="main-title" id="endTitle">Balanço de 30 Anos (2026–2056)</h2>
+      <p class="subtitle" id="endSummary" style="margin-bottom:12px;"></p>
+
+      <div class="sci-box" style="margin-bottom:12px;">
+        <strong id="endSciTitle">📊 Legado das Suas Criações & Bem-Estar Social</strong>
+        <p id="endSciBody"></p>
+      </div>
+
+      <div class="end-kpis" id="endKpisGrid"></div>
+
+      <div class="end-chart-box">
+        <svg id="endTelemetrySvg" viewBox="0 0 720 175" preserveAspectRatio="none"></svg>
+      </div>
+
+      <button type="button" id="btnRestartFinal" class="btn-cta">
+        Jogar Novamente / Testar Outro Modo →
+      </button>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * PONTO DE VIRADA: SIMULADOR SOCIOAMBIENTAL VIVO
+     * Motor de Áudio Procedural + Pessoinhas Autônomas com Emoções + Física Climática
+     * =========================================================================
+     */
+
+    // 1. SINTETIZADOR DE MÚSICA AMBIENTE LO-FI & EFEITOS SONOROS (Web Audio API)
+    const SoundSystem = (() => {
+      let ctx = null;
+      let masterGain = null;
+      let musicGain = null;
+      let sfxGain = null;
+      let musicEnabled = true;
+      let sfxEnabled = true;
+      let masterVol = 0.65;
+      let loopTimer = null;
+      let stepIndex = 0;
+
+      const CALM_PROGRESSION = [
+        [174.61, 220.00, 261.63, 329.63, 392.00], // Fmaj9
+        [164.81, 196.00, 246.94, 293.66, 392.00], // Em7
+        [146.83, 174.61, 220.00, 261.63, 329.63], // Dm9
+        [130.81, 196.00, 246.94, 293.66, 329.63]  // Cmaj9
+      ];
+
+      const TENSE_PROGRESSION = [
+        [146.83, 174.61, 207.65, 261.63], // Dm7b5
+        [196.00, 246.94, 293.66, 349.23], // G7
+        [130.81, 155.56, 196.00, 233.08], // Cm7
+        [207.65, 261.63, 311.13, 392.00]  // Abmaj7
+      ];
+
+      function ensureContext() {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          ctx = new AC();
+          masterGain = ctx.createGain();
+          musicGain = ctx.createGain();
+          sfxGain = ctx.createGain();
+
+          masterGain.gain.value = masterVol;
+          musicGain.gain.value = musicEnabled ? 0.34 : 0;
+          sfxGain.gain.value = sfxEnabled ? 0.55 : 0;
+
+          musicGain.connect(masterGain);
+          sfxGain.connect(masterGain);
+          masterGain.connect(ctx.destination);
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+      }
+
+      function startMusicLoop() {
+        ensureContext();
+        if (loopTimer) return;
+        loopTimer = setInterval(() => {
+          if (!musicEnabled || !ctx || ctx.state !== 'running') return;
+          playMusicStep(stepIndex);
+          stepIndex = (stepIndex + 1) % 16;
+        }, 1150);
+      }
+
+      function playMusicStep(step) {
+        if (!ctx || !musicGain) return;
+        const now = ctx.currentTime;
+        const isTense = state && state.risk >= 62;
+        const prog = isTense ? TENSE_PROGRESSION : CALM_PROGRESSION;
+        const chordIdx = Math.floor(step / 4) % prog.length;
+        const chord = prog[chordIdx];
+
+        if (step % 4 === 0) {
+          chord.slice(0, 3).forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const filter = ctx.createBiquadFilter();
+            const g = ctx.createGain();
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq * (i === 0 ? 0.5 : 1), now);
+
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(isTense ? 550 : 820, now);
+
+            g.gain.setValueAtTime(0.0001, now);
+            g.gain.linearRampToValueAtTime(0.055, now + 0.9);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + 4.4);
+
+            osc.connect(filter);
+            filter.connect(g);
+            g.connect(musicGain);
+
+            osc.start(now);
+            osc.stop(now + 4.5);
+          });
+        }
+
+        const notePick = chord[(step * 3 + chordIdx) % chord.length] * 2;
+        const oscM = ctx.createOscillator();
+        const gM = ctx.createGain();
+        oscM.type = 'triangle';
+        oscM.frequency.setValueAtTime(notePick, now);
+
+        gM.gain.setValueAtTime(0.0001, now);
+        gM.gain.linearRampToValueAtTime(0.048, now + 0.04);
+        gM.gain.exponentialRampToValueAtTime(0.0001, now + 1.35);
+
+        oscM.connect(gM);
+        gM.connect(musicGain);
+        oscM.start(now);
+        oscM.stop(now + 1.4);
+
+        if (!isTense && state && state.forest >= 55 && (step === 2 || step === 10)) {
+          playBirdChirp(now + 0.25);
+        }
+      }
+
+      function playBirdChirp(startTime) {
+        if (!ctx || !musicGain) return;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        const baseF = 1850 + Math.random() * 550;
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(baseF, startTime);
+        osc.frequency.exponentialRampToValueAtTime(baseF * 1.28, startTime + 0.08);
+        osc.frequency.exponentialRampToValueAtTime(baseF * 0.92, startTime + 0.18);
+
+        g.gain.setValueAtTime(0.0001, startTime);
+        g.gain.linearRampToValueAtTime(0.018, startTime + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.22);
+
+        osc.connect(g);
+        g.connect(musicGain);
+        osc.start(startTime);
+        osc.stop(startTime + 0.24);
+      }
+
+      function playTone(freq, type = 'sine', dur = 0.16, vol = 0.12, delay = 0) {
+        if (!sfxEnabled) return;
+        ensureContext();
+        if (!ctx || !sfxGain) return;
+        const t = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc.connect(g);
+        g.connect(sfxGain);
+        osc.start(t);
+        osc.stop(t + dur + 0.03);
+      }
+
+      function playRainNoise(dur = 1.4) {
+        if (!sfxEnabled) return;
+        ensureContext();
+        if (!ctx || !sfxGain) return;
+        const bufferSize = ctx.sampleRate * dur;
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 950;
+        filter.Q.value = 0.7;
+
+        const g = ctx.createGain();
+        const now = ctx.currentTime;
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(0.11, now + 0.2);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+        noise.connect(filter);
+        filter.connect(g);
+        g.connect(sfxGain);
+        noise.start(now);
+      }
+
+      return {
+        unlock() { ensureContext(); startMusicLoop(); },
+        toggleMusic() {
+          musicEnabled = !musicEnabled;
+          ensureContext();
+          if (musicGain) musicGain.gain.value = musicEnabled ? 0.34 : 0;
+          if (musicEnabled) startMusicLoop();
+          return musicEnabled;
+        },
+        toggleSfx() {
+          sfxEnabled = !sfxEnabled;
+          if (sfxGain) sfxGain.gain.value = sfxEnabled ? 0.55 : 0;
+          return sfxEnabled;
+        },
+        setVolume(val0to100) {
+          masterVol = val0to100 / 100;
+          if (masterGain) masterGain.gain.value = masterVol;
+        },
+        click() { playTone(587.33, 'triangle', 0.09, 0.09, 0); },
+        popCitizen() { playTone(659.25, 'sine', 0.08, 0.08, 0); playTone(880.00, 'sine', 0.1, 0.07, 0.05); },
+        build() {
+          playTone(392.00, 'triangle', 0.14, 0.14, 0);
+          playTone(523.25, 'triangle', 0.18, 0.14, 0.08);
+          playTone(659.25, 'sine', 0.22, 0.12, 0.16);
+        },
+        policy() {
+          playTone(440.00, 'sine', 0.15, 0.12, 0);
+          playTone(554.37, 'sine', 0.18, 0.12, 0.08);
+          playTone(659.25, 'sine', 0.24, 0.12, 0.16);
+        },
+        calm() {
+          playTone(523.25, 'sine', 0.2, 0.11, 0);
+          playTone(659.25, 'sine', 0.25, 0.11, 0.1);
+          playTone(783.99, 'sine', 0.3, 0.11, 0.2);
+        },
+        rain() { playRainNoise(1.5); },
+        alarm() {
+          playTone(220.00, 'sawtooth', 0.24, 0.1, 0);
+          playTone(185.00, 'sawtooth', 0.32, 0.1, 0.16);
+        },
+        medal() {
+          playTone(523.25, 'triangle', 0.14, 0.15, 0);
+          playTone(659.25, 'triangle', 0.14, 0.15, 0.09);
+          playTone(783.99, 'triangle', 0.16, 0.15, 0.18);
+          playTone(1046.50, 'sine', 0.35, 0.16, 0.28);
+        },
+        win() {
+          playTone(523.25, 'triangle', 0.18, 0.16, 0);
+          playTone(659.25, 'triangle', 0.18, 0.16, 0.12);
+          playTone(783.99, 'triangle', 0.22, 0.16, 0.24);
+          playTone(1046.50, 'triangle', 0.45, 0.18, 0.36);
+        },
+        lose() {
+          playTone(246.94, 'sawtooth', 0.26, 0.11, 0);
+          playTone(220.00, 'sawtooth', 0.28, 0.11, 0.18);
+          playTone(174.61, 'sawtooth', 0.45, 0.12, 0.36);
+        }
+      };
+    })();
+
+    // 2. AS 12 CRIAÇÕES HUMANAS REALISTAS
+    const STRUCTURES = {
+      reforestation: {
+        id: 'reforestation',
+        name: 'Reflorestamento Nativo',
+        short: 'Floresta Nativa',
+        icon: '🌲',
+        zones: ['mountain', 'valley', 'agri'],
+        buildCost: 25,
+        maintCost: 1,
+        energyOut: 0,
+        co2Annual: -2.8,
+        gdpAnnual: 4,
+        waterUse: -3.0,
+        localHeat: -1.4,
+        impervious: -8,
+        forestDelta: 12,
+        eutrophication: -6,
+        popDelta: 3,
+        airPollution: -6,
+        maturation: 3,
+        naPratica: 'Traz pássaros e animais de volta, cria "Rios Voadores" que geram chuva e esfria o clima.'
+      },
+      agroforestry: {
+        id: 'agroforestry',
+        name: 'Agrofloresta Sintrópica',
+        short: 'Agrofloresta',
+        icon: '🌿',
+        zones: ['agri', 'mountain'],
+        buildCost: 28,
+        maintCost: 2,
+        energyOut: -1,
+        co2Annual: -2.0,
+        gdpAnnual: 14,
+        waterUse: -1.8,
+        localHeat: -0.9,
+        impervious: -5,
+        forestDelta: 6,
+        eutrophication: -10,
+        popDelta: 4,
+        airPollution: -3,
+        maturation: 2,
+        naPratica: 'Produz alimentos saudáveis e renda mantendo árvores no meio da lavoura e guardando água no solo.'
+      },
+      intensive_agri: {
+        id: 'intensive_agri',
+        name: 'Agronegócio Intensivo',
+        short: 'Agro Intensivo',
+        icon: '🚜',
+        zones: ['agri'],
+        buildCost: 25,
+        maintCost: 3,
+        energyOut: -5,
+        co2Annual: 2.3,
+        gdpAnnual: 24,
+        waterUse: 4.5,
+        localHeat: 0.7,
+        impervious: 3,
+        forestDelta: -6,
+        eutrophication: 14,
+        popDelta: 4,
+        airPollution: 3,
+        maturation: 1,
+        naPratica: 'Gera muito dinheiro rápido (+R$ 24M/ano), mas bebe bastante água do rio e emite gases de efeito estufa.'
+      },
+      solar_wind: {
+        id: 'solar_wind',
+        name: 'Parque Solar & Eólico',
+        short: 'Solar & Eólica',
+        icon: '🌬️',
+        zones: ['mountain', 'agri', 'city'],
+        buildCost: 45,
+        maintCost: 2,
+        energyOut: 32,
+        co2Annual: -1.5,
+        gdpAnnual: 12,
+        waterUse: 0,
+        localHeat: -0.2,
+        impervious: 1,
+        forestDelta: 0,
+        popDelta: 5,
+        airPollution: -6,
+        maturation: 1,
+        naPratica: 'Gera muita eletricidade limpa sem poluir o ar e reduz o aquecimento regional.'
+      },
+      floating_solar: {
+        id: 'floating_solar',
+        name: 'Usina Solar Flutuante na Represa',
+        short: 'Solar Flutuante',
+        icon: '☀️',
+        zones: ['valley'],
+        buildCost: 42,
+        maintCost: 2,
+        energyOut: 26,
+        co2Annual: -1.2,
+        gdpAnnual: 10,
+        waterUse: -3.2,
+        localHeat: -0.5,
+        impervious: 0,
+        forestDelta: 0,
+        popDelta: 4,
+        airPollution: -3,
+        maturation: 1,
+        naPratica: 'Painéis flutuando na água geram energia limpa e fazem sombra na represa, evitando que a água evapore!'
+      },
+      hydro_dam: {
+        id: 'hydro_dam',
+        name: 'Hidrelétrica',
+        short: 'Hidrelétrica',
+        icon: '🌊',
+        zones: ['valley'],
+        buildCost: 48,
+        maintCost: 3,
+        energyOut: 36,
+        co2Annual: 0.2,
+        gdpAnnual: 14,
+        waterUse: 1.5,
+        waterStorageBonus: 12,
+        localHeat: -0.3,
+        impervious: 2,
+        forestDelta: -6,
+        popDelta: 3,
+        airPollution: 0,
+        maturation: 1,
+        naPratica: 'Gera bastante energia barata e guarda água no reservatório, mas alaga uma parte da mata na margem.'
+      },
+      coal_plant: {
+        id: 'coal_plant',
+        name: 'Termelétrica Fóssil',
+        short: 'Termelétrica',
+        icon: '🏭',
+        zones: ['city', 'valley'],
+        buildCost: 22,
+        maintCost: 4,
+        energyOut: 34,
+        co2Annual: 4.6,
+        gdpAnnual: 18,
+        waterUse: 2.2,
+        localHeat: 1.4,
+        impervious: 5,
+        forestDelta: -2,
+        popDelta: 4,
+        airPollution: 16,
+        maturation: 1,
+        naPratica: 'Barata e dá lucro imediato, mas solta muita fumaça, esquenta a cidade e deixa moradores incomodados.'
+      },
+      sponge_city: {
+        id: 'sponge_city',
+        name: 'Cidade-Esponja & Parques Urbanos',
+        short: 'Cidade-Esponja',
+        icon: '🏞️',
+        zones: ['city'],
+        buildCost: 38,
+        maintCost: 2,
+        energyOut: -2,
+        co2Annual: -1.1,
+        gdpAnnual: 9,
+        waterUse: -2.4,
+        localHeat: -1.7,
+        impervious: -18,
+        forestDelta: 4,
+        floodMitigation: 35,
+        popDelta: 7,
+        airPollution: -8,
+        maturation: 1,
+        naPratica: 'Parques alagáveis e telhados verdes absorvem chuvas fortes, esfriam o bairro e deixam as pessoinhas felizes!'
+      },
+      urban_sprawl: {
+        id: 'urban_sprawl',
+        name: 'Expansão Urbana Convencional',
+        short: 'Bairro Asfaltado',
+        icon: '🏙️',
+        zones: ['city'],
+        buildCost: 26,
+        maintCost: 3,
+        energyOut: -10,
+        co2Annual: 2.0,
+        gdpAnnual: 20,
+        waterUse: 2.2,
+        localHeat: 1.8,
+        impervious: 14,
+        forestDelta: -4,
+        popDelta: 8,
+        airPollution: 9,
+        maturation: 1,
+        naPratica: 'Cria moradias e comércio rápido (+R$ 20M/ano), mas o asfalto cria Ilha de Calor e poças nas tempestades.'
+      },
+      water_reuse: {
+        id: 'water_reuse',
+        name: 'Usina de Reúso & Biofábrica Circular',
+        short: 'Biofábrica Água',
+        icon: '♻️',
+        zones: ['valley', 'city'],
+        buildCost: 40,
+        maintCost: 3,
+        energyOut: -8,
+        co2Annual: -0.8,
+        gdpAnnual: 12,
+        waterUse: -5.5,
+        localHeat: -0.1,
+        impervious: 1,
+        forestDelta: 0,
+        eutrophication: -12,
+        popDelta: 5,
+        airPollution: -2,
+        maturation: 1,
+        naPratica: 'Purifica e recicla a água usada (+5.5% água/ano) e evita racionamento nas torneiras dos moradores.'
+      },
+      vertical_farm: {
+        id: 'vertical_farm',
+        name: 'Fazendas Verticais Urbanas',
+        short: 'Fazenda Vertical',
+        icon: '🏢',
+        zones: ['city', 'agri'],
+        buildCost: 36,
+        maintCost: 2,
+        energyOut: -6,
+        co2Annual: -0.9,
+        gdpAnnual: 15,
+        waterUse: -2.0,
+        localHeat: -0.5,
+        impervious: -2,
+        forestDelta: 2,
+        popDelta: 6,
+        airPollution: -3,
+        maturation: 1,
+        naPratica: 'Cultiva hortaliças frescas na cidade usando 90% menos água e sem desmatar.'
+      },
+      dac_carbon: {
+        id: 'dac_carbon',
+        name: 'Torre de Captura de Carbono (DAC)',
+        short: 'Captura CO₂',
+        icon: '🧬',
+        zones: ['city', 'mountain'],
+        buildCost: 58,
+        maintCost: 5,
+        energyOut: -12,
+        co2Annual: -4.8,
+        gdpAnnual: 8,
+        waterUse: 0.5,
+        localHeat: 0,
+        impervious: 2,
+        forestDelta: 0,
+        popDelta: 4,
+        airPollution: -4,
+        maturation: 1,
+        naPratica: 'Tecnologia de ponta que suga CO₂ direto do ar (-4.8 ppm/ano), ajudando a baixar a temperatura global.'
+      }
+    };
+
+    // 3. OS 10 LOTES INTERATIVOS NO MAPA (4 Lotes Urbanos dentro da Metrópole!)
+    const INITIAL_LOTS = [
+      { id: 0, name: 'Lote 1 — Encosta da Serra Norte', zone: 'mountain', zoneLabel: 'Serra & Nascentes', x: 0.13, y: 0.30, structure: 'reforestation', age: 4 },
+      { id: 1, name: 'Lote 2 — Mirante dos Ventos', zone: 'mountain', zoneLabel: 'Serra & Nascentes', x: 0.27, y: 0.24, structure: null, age: 0 },
+      { id: 2, name: 'Lote 3 — Espelho d’Água da Represa', zone: 'valley', zoneLabel: 'Rio & Represa', x: 0.36, y: 0.45, structure: 'hydro_dam', age: 4 },
+      { id: 3, name: 'Lote 4 — Orla Verde do Rio', zone: 'valley', zoneLabel: 'Rio & Represa', x: 0.41, y: 0.69, structure: null, age: 0 },
+      { id: 4, name: 'Lote 5 — Fazenda Oeste', zone: 'agri', zoneLabel: 'Cinturão Agrícola', x: 0.19, y: 0.67, structure: 'agroforestry', age: 4 },
+      { id: 5, name: 'Lote 6 — Planície das Lavouras', zone: 'agri', zoneLabel: 'Cinturão Agrícola', x: 0.52, y: 0.36, structure: null, age: 0 },
+      { id: 6, name: 'Lote 7 — Bairro Parque Norte', zone: 'city', zoneLabel: 'Metrópole Urbana', x: 0.72, y: 0.32, structure: 'solar_wind', age: 4 },
+      { id: 7, name: 'Lote 8 — Praça Central & Comércio', zone: 'city', zoneLabel: 'Metrópole Urbana', x: 0.86, y: 0.44, structure: 'sponge_city', age: 4 },
+      { id: 8, name: 'Lote 9 — Avenida Industrial Sul', zone: 'city', zoneLabel: 'Metrópole Urbana', x: 0.73, y: 0.66, structure: 'urban_sprawl', age: 4 },
+      { id: 9, name: 'Lote 10 — Bairro Jardim Leste', zone: 'city', zoneLabel: 'Metrópole Urbana', x: 0.87, y: 0.77, structure: null, age: 0 }
+    ];
+
+    // 4. CARTAS DE POLÍTICAS ANUAIS
+    const POLICY_CARDS = [
+      {
+        id: 'pol_school_gardens',
+        cat: '🌱 Educação & Comunidade',
+        title: 'Mutirão de Hortas Comunitárias e Praças Vivas',
+        desc: 'Envolver escolas e moradores no plantio urbano e uso consciente da água.',
+        cost: 12,
+        imm: { econ: 4, pop: 9, water: 5, forest: 2, localHeat: -0.3 },
+        naPratica: 'Deixa os moradores mais felizes nas praças e reduz o calor nas calçadas.',
+        delayed: { label: 'Cultura Sustentável (4 anos)', years: 4, perYear: { pop: 2, water: 1.5 }, note: 'Aumenta aprovação (+2%/ano) e economiza água (+1.5%/ano).' }
+      },
+      {
+        id: 'pol_solar_subsidy',
+        cat: '☀️ Energia Limpa',
+        title: 'Bônus Solar nos Telhados das Residências',
+        desc: 'Dar desconto para famílias instalarem painéis solares em casa e venderem energia limpa.',
+        cost: 24,
+        imm: { econ: 8, pop: 8, co2: -2.2, airPollution: -8 },
+        naPratica: 'Reduz a conta de luz das famílias, limpa o ar da cidade e esfria o clima.',
+        delayed: { label: 'Geração Distribuída Limpa (5 anos)', years: 5, perYear: { co2: -1.1, econ: 5 }, note: 'Reduz CO₂ (-1.1 ppm/ano) e movimenta a economia verde (+R$ 5M/ano).' }
+      },
+      {
+        id: 'pol_agro_export',
+        cat: '🌾 Economia Rápida',
+        title: 'Pacote de Exportação Agrícola Intensiva',
+        desc: 'Ampliar crédito para monocultura e fertilizantes visando lucro imediato no caixa.',
+        cost: -20,
+        imm: { econ: 42, pop: 5, co2: 2.5, water: -5, eutrophication: 12 },
+        naPratica: 'Enche o orçamento agora (+R$ 42M), mas consome muita água do rio nos próximos anos.',
+        delayed: { label: 'Pressão no Solo e Água (3 anos)', years: 3, perYear: { water: -1.8, co2: 0.9 }, note: 'Traz R$ 42M hoje, mas reduz água (-1.8%/ano) nos próximos 3 anos.' }
+      },
+      {
+        id: 'pol_flying_rivers',
+        cat: '💧 Proteção das Nascentes',
+        title: 'Corredor Ecológico dos Rios Voadores',
+        desc: 'Conectar fragmentos de floresta nativa na Serra para multiplicar a umidade e proteger animais.',
+        cost: 22,
+        imm: { econ: 0, pop: 6, forest: 7, water: 7, co2: -2.0 },
+        naPratica: 'Garante chuvas regulares para as lavouras e mantém a represa cheia.',
+        delayed: { label: 'Ciclo de Chuvas Fortalecido (5 anos)', years: 5, perYear: { water: 2.0, forest: 1 }, note: 'Garante chuvas regulares (+2% água/ano) e restaura a mata.' }
+      },
+      {
+        id: 'pol_sponge_avenues',
+        cat: '🏞️ Cidade Resiliente',
+        title: 'Avenidas-Parque e Jardins de Chuva',
+        desc: 'Substituir calçadas de concreto por pisos permeáveis e jardins que absorvem tempestades.',
+        cost: 26,
+        imm: { econ: 5, pop: 8, impervious: -10, localHeat: -0.7, disasterShield: 18 },
+        naPratica: 'Evita poças de alagamento quando chove forte e refresca quem caminha na rua.',
+        delayed: { label: 'Conforto Térmico Urbano (4 anos)', years: 4, perYear: { localHeat: -0.15, pop: 1.5 }, note: 'Esfria a cidade e protege os moradores contra enchentes.' }
+      },
+      {
+        id: 'pol_clean_transport',
+        cat: '🚌 Mobilidade Verde',
+        title: 'Corredor de Ônibus Elétricos & Ciclovias',
+        desc: 'Substituir veículos poluentes por ônibus elétricos silenciosos e ciclovias arborizadas.',
+        cost: 28,
+        imm: { econ: 6, pop: 9, airPollution: -14, co2: -1.8, localHeat: -0.4 },
+        naPratica: 'Transforma carros fumacentos em ônibus elétricos e bicicletas no mapa!',
+        delayed: { label: 'Ar Puro na Metrópole (4 anos)', years: 4, perYear: { pop: 2, econ: 4 }, note: 'Melhora a saúde respiratória e a felicidade dos moradores.' }
+      },
+      {
+        id: 'pol_green_bonds',
+        cat: '🏦 Financiamento Verde',
+        title: 'Fundo Internacional pelo Clima (Investimento)',
+        desc: 'Receber recursos internacionais para financiar obras limpas na Bacia do Vale Verde.',
+        cost: -50,
+        imm: { econ: 50, pop: 4, forest: 3 },
+        naPratica: 'Injeta +R$ 50M hoje no orçamento para você construir projetos verdes.',
+        delayed: { label: 'Compromisso Ambiental (4 anos)', years: 4, perYear: { econ: -5, co2: -0.6 }, note: 'Injeta +R$ 50M agora no seu orçamento para construir!' }
+      },
+      {
+        id: 'pol_drip_tech',
+        cat: '💦 Tecnologia no Campo',
+        title: 'Irrigação Inteligente com Sensores de Umidade',
+        desc: 'Modernizar lavouras com gotejamento automatizado para economizar metade da água.',
+        cost: 24,
+        imm: { econ: 10, pop: 5, water: 8 },
+        naPratica: 'Mantém colheitas fartas e evita racionamento de água nas casas.',
+        delayed: { label: 'Economia de Água Agrícola (5 anos)', years: 5, perYear: { water: 2.2, econ: 4 }, note: 'Mantém colheitas fartas usando muito menos água.' }
+      },
+      {
+        id: 'pol_sanitation',
+        cat: '🐟 Rios Limpos',
+        title: 'Programa Rio Vivo: 100% Esgoto Tratado',
+        desc: 'Despoluir os córregos urbanos, trazendo peixes e lazer de volta à beira-rio.',
+        cost: 30,
+        imm: { econ: 6, pop: 10, water: 7, eutrophication: -20 },
+        naPratica: 'Deixa a orla do rio limpa e agradável para famílias passearem.',
+        delayed: { label: 'Biodiversidade Aquática (4 anos)', years: 4, perYear: { pop: 2, water: 1.5 }, note: 'Aumenta o turismo ecológico e a qualidade da água.' }
+      },
+      {
+        id: 'pol_fire_watch',
+        cat: '🚒 Prevenção',
+        title: 'Drones & Brigada Comunitária contra Incêndios',
+        desc: 'Monitoramento por satélites e drones para apagar qualquer foco de fogo em minutos.',
+        cost: 18,
+        imm: { econ: 0, pop: 6, fireShield: 35, disasterShield: 15, forest: 2 },
+        naPratica: 'Protege a Serra e os moradores contra fumaça de queimadas.',
+        delayed: null
+      }
+    ];
+
+    // 5. SISTEMA DE 8 MEDALHAS CRIATIVAS
+    const MEDALS = [
+      { id: 'flying_rivers', icon: '☁️', title: 'Mestre dos Rios Voadores', desc: 'Atingir 70% ou mais de Floresta Nativa.', check: s => s.forest >= 70 },
+      { id: 'sponge_model', icon: '🏞️', title: 'Cidade-Esponja Modelo', desc: 'Construir uma Cidade-Esponja e reduzir impermeabilização abaixo de 32%.', check: s => s.lots.some(l => l.structure === 'sponge_city') && s.impervious <= 32 },
+      { id: 'clean_energy', icon: '⚡', title: 'Energia 100% Limpa', desc: 'Ter pelo menos 2 usinas limpas e zero Termelétricas fósseis.', check: s => s.lots.filter(l => ['solar_wind', 'floating_solar', 'hydro_dam'].includes(l.structure)).length >= 2 && !s.lots.some(l => l.structure === 'coal_plant') },
+      { id: 'biodiversity', icon: '🦜', title: 'Paraíso da Biodiversidade', desc: 'Ter Floresta >= 65% e Reserva Hídrica >= 75% ao mesmo tempo.', check: s => s.forest >= 65 && s.water >= 75 },
+      { id: 'water_guardian', icon: '💧', title: 'Guardião das Águas', desc: 'Manter Reserva Hídrica acima de 85%.', check: s => s.water >= 85 },
+      { id: 'tech_pioneer', icon: '🧬', title: 'Pioneiro da Inovação', desc: 'Construir Fazenda Vertical e Torre de Captura de Carbono.', check: s => s.lots.some(l => l.structure === 'vertical_farm') && s.lots.some(l => l.structure === 'dac_carbon') },
+      { id: 'happy_citizens', icon: '😄', title: 'Cidade Mais Feliz do Mundo', desc: 'Ter 85% ou mais das pessoinhas felizes simultaneamente.', check: s => s.socialStats && s.socialStats.happyPct >= 85 },
+      { id: 'golden_balance', icon: '🏆', title: 'Equilíbrio de Ouro', desc: 'Chegar ao Ano 15+ com Risco Climático abaixo de 15%.', check: s => s.year >= 15 && s.risk <= 15 }
+    ];
+
+    // 6. EVENTOS CLIMÁTICOS COM EXPLICAÇÃO CIENTÍFICA
+    const EVENT_LIBRARY = {
+      beneficial_rain: {
+        id: 'beneficial_rain',
+        icon: '🌈',
+        title: 'Chuva Benéfica & Arco-Íris no Vale',
+        tag: 'Harmonia Climática',
+        extreme: false,
+        weatherType: 'rainbow',
+        science: 'Evapotranspiração e Rios Voadores: As árvores bombeiam vapor de água para a atmosfera, formando chuvas suaves. Com parques e solo permeável, a água infiltra sem alagar e um arco-íris celebra o equilíbrio!'
+      },
+      stable_year: {
+        id: 'stable_year',
+        icon: '🌤️',
+        title: 'Ano Estável e Bem-Estar Urbano',
+        tag: 'Equilíbrio Regional',
+        extreme: false,
+        weatherType: 'calm',
+        science: 'Balanço Radiativo Estável: O equilíbrio entre áreas verdes, energia limpa e produção urbana mantém o conforto térmico nas ruas e a produtividade no campo.'
+      },
+      drought_mild: {
+        id: 'drought_mild',
+        icon: '🏜️',
+        title: 'Seca Severa na Bacia',
+        tag: 'Alerta Hídrico',
+        extreme: true,
+        weatherType: 'drought',
+        science: 'Ruptura do Ciclo Hidrológico: Com menor cobertura florestal e alta retirada de água, a umidade atmosférica cai, reduzindo a formação de nuvens e baixando o reservatório.'
+      },
+      heatwave_urban: {
+        id: 'heatwave_urban',
+        icon: '🌡️',
+        title: 'Onda de Calor Urbana',
+        tag: 'Alerta Térmico',
+        extreme: true,
+        weatherType: 'heatwave',
+        science: 'Efeito Ilha de Calor & Albedo: Superfícies escuras de asfalto e concreto absorvem até 85% da radiação solar e reemitem calor à noite, elevando a temperatura das ruas em até +4°C em relação aos parques.'
+      },
+      flash_flood: {
+        id: 'flash_flood',
+        icon: '⛈️',
+        title: 'Tempestade Extrema & Alagamento',
+        tag: 'Evento Climático',
+        extreme: true,
+        weatherType: 'storm',
+        science: 'Relação de Clausius-Clapeyron: A cada +1°C de aquecimento, a atmosfera retém ~7% mais vapor de água, gerando chuvas torrenciais que transbordam quando o solo urbano está impermeabilizado pelo asfalto.'
+      }
+    };
+
+    // 7. MODOS DE JOGO
+    const GAME_MODES = {
+      explorer: {
+        label: '🌱 Modo Explorador (Fácil)',
+        temp: 1.18, co2: 418, water: 76, econ: 320, pop: 74,
+        forest: 65, impervious: 34, airPollution: 12, eutrophication: 14,
+        globalBgCo2: 1.1, riskMult: 0.65, sandbox: false, citizenCount: 38
+      },
+      manager: {
+        label: '⚖️ Modo Gestor (Equilibrado)',
+        temp: 1.24, co2: 424, water: 68, econ: 220, pop: 68,
+        forest: 58, impervious: 42, airPollution: 18, eutrophication: 20,
+        globalBgCo2: 1.6, riskMult: 0.9, sandbox: false, citizenCount: 38
+      },
+      sandbox: {
+        label: '🎨 Modo Criativo / Livre (Sandbox)',
+        temp: 1.20, co2: 420, water: 80, econ: 9999, pop: 82,
+        forest: 66, impervious: 32, airPollution: 10, eutrophication: 12,
+        globalBgCo2: 1.2, riskMult: 0.55, sandbox: true, citizenCount: 40
+      },
+      realistic: {
+        label: '🔬 Modo Realista (Desafio Científico)',
+        temp: 1.38, co2: 438, water: 58, econ: 175, pop: 58,
+        forest: 50, impervious: 52, airPollution: 28, eutrophication: 28,
+        globalBgCo2: 2.1, riskMult: 1.15, sandbox: false, citizenCount: 40
+      }
+    };
+
+    // 8. SIMULAÇÃO DE CIDADÃOS AUTÔNOMOS ("PESSOINHAS") COM EMOÇÕES E MICROCLIMA
+    const CITIZEN_PROFILES = [
+      { name: 'Camila Mendes', age: 29, role: 'Engenheira Solar', ageGroup: 'adult', skin: '#e0ac69', hair: '#2c1b18', shirt: '#0ea5e9', pants: '#1e293b' },
+      { name: 'Seu Antônio', age: 68, role: 'Aposentado & Jardineiro', ageGroup: 'elder', skin: '#8d5524', hair: '#e2e8f0', shirt: '#10b981', pants: '#334155', hat: '#d97706' },
+      { name: 'Lucas Oliveira', age: 11, role: 'Estudante', ageGroup: 'child', skin: '#f1c27d', hair: '#1e1b18', shirt: '#f59e0b', pants: '#1d4ed8' },
+      { name: 'Dra. Beatriz Silva', age: 36, role: 'Médica Sanitarista', ageGroup: 'adult', skin: '#c68642', hair: '#0f172a', shirt: '#f8fafc', pants: '#0284c7' },
+      { name: 'Rafael Costa', age: 33, role: 'Agricultor Agroecológico', ageGroup: 'adult', skin: '#ffdbac', hair: '#78350f', shirt: '#22c55e', pants: '#713f12', hat: '#eab308' },
+      { name: 'Mariana Santos', age: 25, role: 'Bióloga da Bacia', ageGroup: 'adult', skin: '#8d5524', hair: '#18181b', shirt: '#a855f7', pants: '#1e293b' },
+      { name: 'Dona Helena', age: 72, role: 'Professora Emérita', ageGroup: 'elder', skin: '#f1c27d', hair: '#cbd5e1', shirt: '#ec4899', pants: '#334155' },
+      { name: 'Pedro Henrique', age: 14, role: 'Ciclista Jovem', ageGroup: 'child', skin: '#c68642', hair: '#1e1b18', shirt: '#38bdf8', pants: '#0f172a' },
+      { name: 'Tiago Ferreira', age: 41, role: 'Comerciante Local', ageGroup: 'adult', skin: '#e0ac69', hair: '#451a03', shirt: '#f97316', pants: '#1e293b' },
+      { name: 'Júlia Nogueira', age: 31, role: 'Arquiteta Urbanista', ageGroup: 'adult', skin: '#ffdbac', hair: '#b45309', shirt: '#14b8a6', pants: '#1e293b' },
+      { name: 'Carlos Eduardo', age: 47, role: 'Pescador do Vale', ageGroup: 'adult', skin: '#8d5524', hair: '#18181b', shirt: '#0284c7', pants: '#334155', hat: '#94a3b8' },
+      { name: 'Sofia Alves', age: 9, role: 'Escoteira Mirim', ageGroup: 'child', skin: '#e0ac69', hair: '#451a03', shirt: '#84cc16', pants: '#3f6212' }
+    ];
+
+    function generateInitialHouses() {
+      const houses = [];
+      // Começa com uma pequena vila no centro da zona urbana
+      const cx = 0.78, cy = 0.55;
+      for (let i = 0; i < 8; i++) {
+        houses.push({
+          id: i,
+          x: cx + (Math.random() - 0.5) * 0.08,
+          y: cy + (Math.random() - 0.5) * 0.08,
+          style: 'village'
+        });
+      }
+      return houses;
+    }
+
+    function expandCity(amount, ecoStyle) {
+      if (!state.houses) return;
+      const baseStyle = ecoStyle ? 'eco' : 'sprawl';
+      for (let i = 0; i < amount; i++) {
+        // Encontra uma casa existente para construir perto
+        const ref = state.houses[Math.floor(Math.random() * state.houses.length)];
+        let nx = ref.x + (Math.random() - 0.5) * 0.05;
+        let ny = ref.y + (Math.random() - 0.5) * 0.05;
+        // Mantém dentro da zona urbana (0.65 a 0.95 no X, 0.25 a 0.85 no Y)
+        nx = clamp(nx, 0.65, 0.95);
+        ny = clamp(ny, 0.25, 0.85);
+        
+        state.houses.push({
+          id: state.houses.length,
+          x: nx,
+          y: ny,
+          style: baseStyle
+        });
+      }
+    }
+
+    // Pontos de interesse e calçadas na cidade e arredores (coordenadas normalizadas 0..1)
+    const WAYPOINTS = [
+      { x: 0.70, y: 0.34, label: 'Bairro Parque Norte', type: 'park' },
+      { x: 0.85, y: 0.34, label: 'Alameda Solar', type: 'street' },
+      { x: 0.86, y: 0.46, label: 'Praça Central', type: 'plaza' },
+      { x: 0.72, y: 0.48, label: 'Avenida das Árvores', type: 'street' },
+      { x: 0.73, y: 0.66, label: 'Avenida Industrial Sul', type: 'industrial' },
+      { x: 0.87, y: 0.66, label: 'Boulevard Comércio', type: 'street' },
+      { x: 0.87, y: 0.80, label: 'Bairro Jardim Leste', type: 'plaza' },
+      { x: 0.71, y: 0.82, label: 'Calçadão Sul', type: 'street' },
+      { x: 0.43, y: 0.67, label: 'Orla Verde do Rio', type: 'riverbank' },
+      { x: 0.54, y: 0.53, label: 'Trilha Agroflorestal', type: 'farm' }
+    ];
+
+    function createCitizens(count) {
+      const list = [];
+      const tempHouses = generateInitialHouses();
+      for (let i = 0; i < count; i++) {
+        const base = CITIZEN_PROFILES[i % CITIZEN_PROFILES.length];
+        const suffix = i >= CITIZEN_PROFILES.length ? ` #${Math.floor(i / CITIZEN_PROFILES.length) + 1}` : '';
+        const wpStart = WAYPOINTS[i % WAYPOINTS.length];
+        const wpNext = WAYPOINTS[(i + 3) % WAYPOINTS.length];
+        const umbrellaColors = ['#38bdf8', '#f43f5e', '#10b981', '#f59e0b', '#a855f7', '#ec4899'];
+        const myHouse = tempHouses[i % tempHouses.length];
+
+        list.push({
+          id: i,
+          name: base.name + suffix,
+          age: base.age,
+          role: base.role,
+          ageGroup: base.ageGroup,
+          skin: base.skin,
+          hair: base.hair,
+          shirt: base.shirt,
+          pants: base.pants,
+          hat: base.hat || null,
+          umbrellaColor: umbrellaColors[i % umbrellaColors.length],
+          homeId: myHouse.id,
+          homeX: myHouse.x,
+          homeY: myHouse.y,
+          x: myHouse.x,
+          y: myHouse.y,
+          targetX: wpNext.x,
+          targetY: wpNext.y,
+          placeLabel: 'Saindo de Casa',
+          speed: (base.ageGroup === 'elder' ? 0.00032 : base.ageGroup === 'child' ? 0.00058 : 0.00045) * (0.85 + Math.random() * 0.3),
+          walkPhase: Math.random() * Math.PI * 2,
+          dir: 1,
+          mood: 'happy',
+          emoji: '😄',
+          thought: 'Que dia ótimo para caminhar pela cidade!',
+          localTemp: 25.2,
+          localAir: 'Limpo',
+          seekingShade: false
+        });
+      }
+      return list;
+    }
+
+    function evaluateCitizenMicroclimate(cit, m) {
+      // Calcula a temperatura exata onde a pessoinha está caminhando
+      let baseTemp = 23.5 + (state.temp - 1.15) * 5.2;
+      let localSmoke = state.airPollution;
+      let nearGreen = false;
+      let nearAsphalt = false;
+
+      // Verifica proximidade com cada lote do mapa
+      for (const lot of state.lots) {
+        const d = Math.hypot(cit.x - lot.x, cit.y - lot.y);
+        if (d < 0.16 && lot.structure) {
+          const factor = 1 - d / 0.16;
+          const st = STRUCTURES[lot.structure];
+          baseTemp += st.localHeat * 2.1 * factor;
+          if (st.id === 'coal_plant') localSmoke += 45 * factor;
+          if (['sponge_city', 'reforestation', 'agroforestry'].includes(st.id)) nearGreen = true;
+          if (['urban_sprawl', 'coal_plant'].includes(st.id)) nearAsphalt = true;
+        }
+      }
+
+      const wt = state.weatherEffect.timer > 0 ? state.weatherEffect.type : 'calm';
+      if (wt === 'heatwave') baseTemp += 4.2;
+      if (wt === 'drought') baseTemp += 2.2;
+      if (wt === 'storm') baseTemp -= 1.8;
+
+      cit.localTemp = Number(clamp(baseTemp, 18.0, 42.5).toFixed(1));
+      cit.localAir = localSmoke > 45 ? 'Fumaça' : localSmoke > 25 ? 'Moderado' : 'Limpo';
+      cit.seekingShade = false;
+
+      // Prioridade de Emoções Reais
+      if (wt === 'rainbow') {
+        cit.mood = 'celebrating';
+        cit.emoji = '🎉';
+        cit.thought = 'Olha aquele arco-íris no vale! A natureza e a cidade estão em perfeita harmonia!';
+        return;
+      }
+
+      if (wt === 'storm') {
+        if (nearGreen || state.impervious <= 35) {
+          cit.mood = 'umbrella_ok';
+          cit.emoji = '☔';
+          cit.thought = 'Ainda bem que temos parques e pisos permeáveis! A chuva escoa sem alagar nossa rua.';
+        } else {
+          cit.mood = 'stressed';
+          cit.emoji = '😰';
+          cit.thought = 'Muita água acumulada no asfalto! Precisamos de uma Cidade-Esponja urgente!';
+        }
+        return;
+      }
+
+      if (localSmoke > 42) {
+        cit.mood = 'smoke';
+        cit.emoji = '😷';
+        cit.thought = 'Cof, cof! Essa fumaça está incomodando muito. Que tal trocar por energia solar ou eólica?';
+        return;
+      }
+
+      if (cit.localTemp >= 30.5) {
+        cit.mood = 'hot';
+        cit.emoji = '🥵';
+        cit.seekingShade = true;
+        cit.thought = `Está fazendo ${cit.localTemp}°C aqui! Vou procurar sombra ou voltar para casa...`;
+        return;
+      }
+
+      if (!state.sandbox && state.water < 34) {
+        cit.mood = 'stressed';
+        cit.emoji = '😰';
+        cit.thought = `A reserva de água caiu para ${Math.round(state.water)}%! Estamos preocupados com racionamento.`;
+        return;
+      }
+
+      if (!state.sandbox && (state.econ < 0 || state.pop < 38)) {
+        cit.mood = 'stressed';
+        cit.emoji = '😰';
+        cit.thought = 'A economia está apertada e os serviços públicos precisam de investimento.';
+        return;
+      }
+
+      if (nearGreen || (cit.localTemp <= 27.2 && state.water >= 62 && state.airPollution <= 22)) {
+        cit.mood = 'happy';
+        cit.emoji = '😄';
+        if (nearGreen) {
+          cit.thought = `Adoro caminhar perto das áreas verdes! Aqui está fresquinho (${cit.localTemp}°C) e cheio de pássaros.`;
+        } else {
+          cit.thought = `Ar puro, água limpa na torneira e clima agradável (${cit.localTemp}°C). Dá orgulho morar aqui!`;
+        }
+        return;
+      }
+
+      cit.mood = 'neutral';
+      cit.emoji = '😊';
+      cit.thought = `Dia tranquilo por aqui (${cit.localTemp}°C). Se criarmos mais parques e energia limpa vai ficar ainda melhor!`;
+    }
+
+    // 9. ESTADO GLOBAL DA SIMULAÇÃO
+    let state = {};
+    let selectedMode = 'explorer';
+    let selectedLotId = 7;
+    let selectedCitizenId = 0;
+    let followCitizen = true;
+    let bubbleMode = 'auto';
+    let activeLayer = 'realistic';
+    let gaiaStep = 0;
+
+    const GAIA_TIPS = [
+      {
+        title: 'Conselheira Gaia — Passo 1 de 3: Observe as Pessoinhas na Cidade',
+        desc: 'Clique em qualquer pessoinha caminhando pela cidade ou parques para ler seus pensamentos, ver o calor local e acompanhar seu humor!'
+      },
+      {
+        title: 'Conselheira Gaia — Passo 2 de 3: Construa Obras no Mapa',
+        desc: 'Clique nos círculos [+] ou construções no mapa (como Cidade-Esponja ou Parque Solar) e veja as pessoinhas ficarem felizes e fugirem do calor!'
+      },
+      {
+        title: 'Conselheira Gaia — Passo 3 de 3: Escolha 1 Ação Estratégica Anual',
+        desc: 'Depois de explorar e construir no mapa, escolha 1 das 3 cartas abaixo para avançar o ano e acompanhar os 30 anos da bacia!'
+      }
+    ];
+
+    function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+
+    function initSimulation() {
+      const mCfg = GAME_MODES[selectedMode];
+      state = {
+        year: 1,
+        maxYears: 30,
+        startYearCal: 2026,
+        mode: selectedMode,
+        modeLabel: mCfg.label,
+        sandbox: mCfg.sandbox,
+        riskMult: mCfg.riskMult,
+        temp: mCfg.temp,
+        co2: mCfg.co2,
+        water: mCfg.water,
+        econ: mCfg.econ,
+        pop: mCfg.pop,
+        forest: mCfg.forest,
+        impervious: mCfg.impervious,
+        airPollution: mCfg.airPollution,
+        eutrophication: mCfg.eutrophication,
+        disasterShield: 12,
+        fireShield: 12,
+        globalBgCo2: mCfg.globalBgCo2,
+        houses: generateInitialHouses(),
+        lots: INITIAL_LOTS.map(l => ({ ...l })),
+        citizens: createCitizens(mCfg.citizenCount),
+        socialStats: { happyPct: 68, neutralPct: 24, stressedPct: 8 },
+        pipeline: [],
+        history: [],
+        logs: [],
+        choices: [],
+        recentPolicyIds: [],
+        unlockedMedals: [],
+        weatherEffect: { type: 'rainbow', timer: 240 },
+        gameOver: false
+      };
+
+      const sys = computeSystemMetrics();
+      state.risk = sys.extremeRisk;
+      updateAllCitizensNow();
+      recordHistory();
+      addLog(1, `Bem-vindo(a) à Bacia do Vale Verde (${mCfg.label})! Clique nas pessoinhas ou lotes do mapa.`, 'border-emerald');
+      drawAnnualPolicies();
+      checkMedals();
+      renderAll();
+    }
+
+    function updateAllCitizensNow() {
+      const m = computeSystemMetrics();
+      let happy = 0, neutral = 0, stressed = 0;
+      for (const c of state.citizens) {
+        evaluateCitizenMicroclimate(c, m);
+        if (c.mood === 'happy' || c.mood === 'celebrating' || c.mood === 'umbrella_ok') happy++;
+        else if (c.mood === 'neutral') neutral++;
+        else stressed++;
+      }
+      const total = Math.max(1, state.citizens.length);
+      state.socialStats = {
+        happyPct: Math.round((happy / total) * 100),
+        neutralPct: Math.round((neutral / total) * 100),
+        stressedPct: Math.max(0, 100 - Math.round((happy / total) * 100) - Math.round((neutral / total) * 100))
+      };
+    }
+
+    // 10. MOTOR DE CÁLCULO FÍSICO & SOCIOAMBIENTAL
+    function computeSystemMetrics() {
+      let totalEnergy = 25;
+      let netCo2 = state.globalBgCo2;
+      let netGdp = 16;
+      let totalMaint = 3;
+      let netWaterUse = 0;
+      let urbanHeatIsland = 1.0;
+      let floodMitigation = 0;
+
+      for (const lot of state.lots) {
+        if (!lot.structure) continue;
+        const st = STRUCTURES[lot.structure];
+        const matFactor = clamp(lot.age / st.maturation, 0.45, 1.0);
+
+        let eOut = st.energyOut;
+        if (st.id === 'hydro_dam' && state.water < 40) {
+          eOut = Math.round(eOut * clamp(state.water / 40, 0.4, 1.0));
+        }
+
+        totalEnergy += eOut;
+        netCo2 += st.co2Annual * matFactor;
+        netGdp += st.gdpAnnual;
+        totalMaint += st.maintCost;
+        netWaterUse += st.waterUse * matFactor;
+        urbanHeatIsland += st.localHeat * matFactor;
+        floodMitigation += (st.floodMitigation || 0) * matFactor;
+      }
+
+      const flyingRiversRecharge = (state.forest - 45) * 0.16;
+      const thermalEvap = Math.max(0, (state.temp - 1.15) * 2.8);
+      const waterBalance = Number((flyingRiversRecharge - netWaterUse - thermalEvap).toFixed(1));
+      urbanHeatIsland = Number(clamp(urbanHeatIsland + (state.impervious - 36) * 0.025, 0.1, 4.8).toFixed(1));
+
+      const tempRisk = Math.max(0, (state.temp - 1.15) * 30);
+      const forestRisk = Math.max(0, (62 - state.forest) * 0.48);
+      const impRisk = Math.max(0, (state.impervious - 34) * 0.34);
+      const waterRisk = state.water < 45 ? (45 - state.water) * 0.45 : 0;
+
+      const rawRisk = (8 + tempRisk + forestRisk + impRisk + waterRisk - floodMitigation * 0.22) * state.riskMult;
+      const extremeRisk = Math.round(clamp(rawRisk, 4, 98));
+
+      return {
+        totalEnergy: Math.round(totalEnergy),
+        netCo2: Number(netCo2.toFixed(2)),
+        netGdp: Math.round(netGdp),
+        totalMaint: Math.round(totalMaint),
+        waterBalance,
+        urbanHeatIsland,
+        floodMitigation,
+        extremeRisk
+      };
+    }
+
+    // 11. CONSTRUIR / TRANSFORMAR NOS LOTES DO MAPA
+    function constructOnLot(lotId, structId) {
+      if (state.gameOver) return;
+      const lot = state.lots.find(l => l.id === lotId);
+      const st = STRUCTURES[structId];
+      if (!lot || !st) return;
+      if (!state.sandbox && st.buildCost > state.econ) return;
+
+      SoundSystem.unlock();
+      SoundSystem.build();
+
+      if (lot.structure) {
+        const old = STRUCTURES[lot.structure];
+        state.impervious = clamp(state.impervious - Math.round(old.impervious * 0.5), 5, 95);
+      }
+
+      if (!state.sandbox) state.econ -= st.buildCost;
+      lot.structure = structId;
+      lot.age = 1;
+
+      state.forest = clamp(state.forest + st.forestDelta, 0, 100);
+      state.impervious = clamp(state.impervious + st.impervious, 5, 95);
+      state.pop = clamp(state.pop + st.popDelta, 0, 100);
+      state.airPollution = clamp(state.airPollution + (st.airPollution || 0), 0, 100);
+      state.eutrophication = clamp(state.eutrophication + (st.eutrophication || 0), 0, 100);
+      if (st.waterStorageBonus) state.water = clamp(state.water + st.waterStorageBonus, 0, 100);
+
+      const m = computeSystemMetrics();
+      state.risk = m.extremeRisk;
+      updateAllCitizensNow();
+
+      addLog(state.year, `Obra concluída no ${lot.name}: ${st.icon} ${st.name}.`, 'border-emerald');
+      checkMedals();
+      renderAll();
+    }
+
+    function demolishLot(lotId) {
+      if (state.gameOver) return;
+      const lot = state.lots.find(l => l.id === lotId);
+      if (!lot || !lot.structure) return;
+      const cost = state.sandbox ? 0 : 8;
+      if (state.econ < cost) return;
+
+      SoundSystem.click();
+      const old = STRUCTURES[lot.structure];
+      state.econ -= cost;
+      state.impervious = clamp(state.impervious - Math.max(0, old.impervious), 5, 95);
+      lot.structure = null;
+      lot.age = 0;
+
+      const m = computeSystemMetrics();
+      state.risk = m.extremeRisk;
+      updateAllCitizensNow();
+      addLog(state.year, `Terreno liberado no ${lot.name} (${old.short} removida).`);
+      renderAll();
+    }
+
+    // 12. SORTEIO DAS 3 CARTAS ANUAIS
+    function drawAnnualPolicies() {
+      const pool = POLICY_CARDS.filter(p => !state.recentPolicyIds.includes(p.id));
+      const source = pool.length >= 4 ? pool : [...POLICY_CARDS];
+      const shuffled = [...source].sort(() => Math.random() - 0.5);
+      const picked = shuffled.slice(0, 3);
+
+      if (!state.sandbox && !picked.some(c => c.cost <= state.econ)) {
+        const affordable = POLICY_CARDS.filter(c => c.cost <= state.econ);
+        if (affordable.length > 0) picked[2] = affordable[Math.floor(Math.random() * affordable.length)];
+      }
+
+      state.choices = picked;
+      state.recentPolicyIds.push(...picked.map(c => c.id));
+      if (state.recentPolicyIds.length > 7) state.recentPolicyIds = state.recentPolicyIds.slice(-7);
+    }
+
+    // 13. EXECUTAR ESCOLHA POLÍTICA & AVANÇAR O ANO
+    function enactPolicy(idx) {
+      if (state.gameOver) return;
+      const pol = state.choices[idx];
+      if (!pol || (!state.sandbox && pol.cost > state.econ)) return;
+
+      SoundSystem.unlock();
+      SoundSystem.policy();
+
+      if (!state.sandbox) state.econ -= pol.cost;
+      const imm = pol.imm || {};
+      if (!state.sandbox) state.econ += (imm.econ || 0);
+      state.pop = clamp(state.pop + (imm.pop || 0), 0, 100);
+      state.water = clamp(state.water + (imm.water || 0), 0, 100);
+      state.co2 = Math.max(380, state.co2 + (imm.co2 || 0));
+      state.forest = clamp(state.forest + (imm.forest || 0), 0, 100);
+      state.impervious = clamp(state.impervious + (imm.impervious || 0), 5, 95);
+      state.airPollution = clamp(state.airPollution + (imm.airPollution || 0), 0, 100);
+      state.eutrophication = clamp(state.eutrophication + (imm.eutrophication || 0), 0, 100);
+      state.disasterShield = clamp(state.disasterShield + (imm.disasterShield || 0), 0, 85);
+      state.fireShield = clamp(state.fireShield + (imm.fireShield || 0), 0, 85);
+
+      if (pol.delayed) {
+        state.pipeline.push({
+          yearsLeft: pol.delayed.years,
+          perYear: { ...pol.delayed.perYear }
+        });
+      }
+
+      addLog(state.year, `Ação escolhida: "${pol.title}".`);
+
+      for (const lot of state.lots) {
+        if (lot.structure) {
+          lot.age += 1;
+          const st = STRUCTURES[lot.structure];
+          if (st.forestDelta > 0 && lot.age <= st.maturation) {
+            state.forest = clamp(state.forest + 1.5, 0, 100);
+          }
+        }
+      }
+
+      const nextPipe = [];
+      for (const item of state.pipeline) {
+        const py = item.perYear;
+        if (!state.sandbox && py.econ) state.econ += py.econ;
+        if (py.water) state.water = clamp(state.water + py.water, 0, 100);
+        if (py.co2) state.co2 = Math.max(380, state.co2 + py.co2);
+        if (py.pop) state.pop = clamp(state.pop + py.pop, 0, 100);
+        item.yearsLeft -= 1;
+        if (item.yearsLeft > 0) nextPipe.push(item);
+      }
+      state.pipeline = nextPipe;
+
+      const m = computeSystemMetrics();
+      if (!state.sandbox) {
+        state.econ = Math.round(state.econ + m.netGdp - m.totalMaint);
+      } else {
+        state.econ = 9999;
+      }
+
+      state.water = Number(clamp(state.water + m.waterBalance, 0, 100).toFixed(1));
+      state.co2 = Number(Math.max(380, state.co2 + m.netCo2).toFixed(1));
+
+      const radiativeTemp = 0.85 * ((state.co2 - 280) / 145) + (m.urbanHeatIsland - 1.0) * 0.07 + ((62 - state.forest) * 0.0035);
+      state.temp = Number(Math.max(1.05, radiativeTemp).toFixed(2));
+
+      // O humor real das pessoinhas influencia diretamente a Aprovação Popular!
+      updateAllCitizensNow();
+      const socialBonus = Math.round((state.socialStats.happyPct - state.socialStats.stressedPct) * 0.05);
+      state.pop = clamp(state.pop + socialBonus, 0, 100);
+
+      if (m.totalEnergy < 0) state.pop = clamp(state.pop - 3, 0, 100);
+
+      const outcome = evaluateClimateEvent(m);
+      updateAllCitizensNow();
+      const postM = computeSystemMetrics();
+      state.risk = postM.extremeRisk;
+
+      // Crescimento orgânico da cidade baseado na aprovação e economia
+      const hasSponge = state.lots.some(l => l.structure === 'sponge_city');
+      const growthAmount = Math.max(1, Math.floor((state.pop / 100) * 4));
+      expandCity(growthAmount, hasSponge);
+
+      checkMedals();
+      recordHistory();
+      renderAll();
+      openReportModal(outcome);
+    }
+
+    // 14. AVALIAÇÃO CLIMÁTICA
+    function evaluateClimateEvent(m) {
+      const roll = Math.random() * 100;
+      const hasSponge = state.lots.some(l => l.structure === 'sponge_city');
+      const hasForest = state.lots.filter(l => ['reforestation', 'agroforestry'].includes(l.structure)).length;
+      const hasCoal = state.lots.some(l => l.structure === 'coal_plant');
+      const hasSolar = state.lots.some(l => ['solar_wind', 'floating_solar'].includes(l.structure));
+
+      if (roll > m.extremeRisk) {
+        const isRainbow = state.forest >= 64 && state.water >= 65;
+        const tpl = isRainbow ? EVENT_LIBRARY.beneficial_rain : EVENT_LIBRARY.stable_year;
+
+        if (isRainbow) {
+          SoundSystem.rain();
+          SoundSystem.calm();
+          state.weatherEffect = { type: 'rainbow', timer: 260 };
+        } else {
+          SoundSystem.calm();
+          state.weatherEffect = { type: 'calm', timer: 180 };
+        }
+
+        const wGain = isRainbow ? 4 : 2;
+        state.water = clamp(state.water + wGain, 0, 100);
+        state.pop = clamp(state.pop + 2, 0, 100);
+
+        const helpedBy = [];
+        if (hasForest > 0) helpedBy.push(`${hasForest} área(s) de Floresta/Agrofloresta alimentaram os Rios Voadores`);
+        if (hasSponge) helpedBy.push(`a Cidade-Esponja refrescou as praças e deixou os cidadãos felizes`);
+        if (hasSolar) helpedBy.push(`a energia limpa manteve o ar puro na metrópole`);
+
+        const diagText = helpedBy.length > 0
+          ? `✨ Impacto positivo no mapa: ${helpedBy.join('; ')}.`
+          : `💡 Dica: Observe as pessoinhas na cidade — construir uma Cidade-Esponja ou plantar florestas eleva ainda mais o bem-estar social!`;
+
+        addLog(state.year, `${tpl.title} (+${wGain}% Água, +2% Aprovação).`, 'border-emerald');
+
+        return {
+          template: tpl,
+          narrative: isRainbow
+            ? `As árvores da Serra formaram Rios Voadores que trouxeram chuvas suaves sobre o vale, encerrando com um arco-íris celebrado pelos moradores nas praças!`
+            : `O clima permaneceu agradável durante todo o ano de ${state.startYearCal + state.year - 1}, mantendo o conforto térmico e a produtividade.`,
+          impacts: [
+            { text: `+${wGain}% Reserva Hídrica`, cls: 'mini-pos' },
+            { text: '+2% Aprovação Popular', cls: 'mini-pos' }
+          ],
+          diagnosisGood: true,
+          diagnosis: diagText
+        };
+      }
+
+      SoundSystem.alarm();
+      triggerCanvasShake();
+
+      let chosen = 'drought_mild';
+      if (state.impervious >= 46 && !hasSponge) chosen = 'flash_flood';
+      else if (m.urbanHeatIsland >= 1.75 || state.temp >= 1.62) chosen = 'heatwave_urban';
+      else chosen = 'drought_mild';
+
+      const shield = 1 - (state.disasterShield / 140);
+      let dWater = 0, dEcon = 0, dPop = 0;
+      let narrative = '';
+      let diagText = '';
+
+      if (chosen === 'drought_mild') {
+        dWater = Math.round(9 * shield);
+        dEcon = state.sandbox ? 0 : Math.round(14 * shield);
+        dPop = Math.round(5 * shield);
+        narrative = `Choveu bem menos que o esperado neste ano, baixando o nível do rio e preocupando os moradores com a reserva de água.`;
+        diagText = `🔍 Diagnóstico: Floresta em ${Math.round(state.forest)}% ou alto consumo hídrico agrícola. Construir Reflorestamento, Solar Flutuante ou Biofábrica de Reúso recupera a água!`;
+      } else if (chosen === 'heatwave_urban') {
+        dWater = Math.round(5 * shield);
+        dEcon = state.sandbox ? 0 : Math.round(12 * shield);
+        dPop = Math.round(7 * shield);
+        narrative = `Dias muito quentes elevaram o calor nas ruas asfaltadas, fazendo as pessoinhas buscarem sombra sob as árvores.`;
+        diagText = `🔍 Diagnóstico: Ilha de Calor urbana de +${m.urbanHeatIsland}°C${hasCoal ? ' agravada pela Termelétrica' : ''}. Construir Cidade-Esponja & Parques Urbanos esfria o bairro na hora!`;
+      } else {
+        SoundSystem.rain();
+        dEcon = state.sandbox ? 0 : Math.round(18 * shield);
+        dPop = Math.round(6 * shield);
+        narrative = `Uma tempestade intensa caiu em poucas horas; os cidadãos abriram guarda-chuvas e as ruas asfaltadas acumularam água.`;
+        diagText = `🔍 Diagnóstico: Solo impermeabilizado em ${Math.round(state.impervious)}%. Construir uma Cidade-Esponja absorve a chuva e evita poças de alagamento!`;
+      }
+
+      state.water = Number(clamp(state.water - dWater, 5, 100).toFixed(1));
+      if (!state.sandbox) state.econ = Math.round(state.econ - dEcon);
+      state.pop = clamp(state.pop - dPop, 5, 100);
+
+      const tpl = EVENT_LIBRARY[chosen];
+      state.weatherEffect = { type: tpl.weatherType, timer: 240 };
+
+      const impacts = [];
+      if (dWater > 0) impacts.push({ text: `-${dWater}% Reserva Hídrica`, cls: 'mini-neg' });
+      if (dEcon > 0) impacts.push({ text: `-R$ ${dEcon}M Reparos`, cls: 'mini-neg' });
+      if (dPop > 0) impacts.push({ text: `-${dPop}% Aprovação`, cls: 'mini-neg' });
+
+      addLog(state.year, `${tpl.title} (Risco: ${state.risk}%).`, 'border-rose');
+
+      return {
+        template: tpl,
+        narrative,
+        impacts,
+        diagnosisGood: false,
+        diagnosis: diagText
+      };
+    }
+
+    // 15. MEDALHAS & FIM DE JOGO
+    function checkMedals() {
+      for (const m of MEDALS) {
+        if (!state.unlockedMedals.includes(m.id) && m.check(state)) {
+          state.unlockedMedals.push(m.id);
+          SoundSystem.medal();
+          showMedalToast(m);
+          addLog(state.year, `🏆 Medalha conquistada: "${m.title}"!`, 'border-amber');
+        }
+      }
+    }
+
+    let toastTimeout = null;
+    function showMedalToast(medal) {
+      const el = document.getElementById('medalToast');
+      document.getElementById('toastMedalIcon').textContent = medal.icon;
+      document.getElementById('toastMedalTitle').textContent = medal.title;
+      document.getElementById('toastMedalDesc').textContent = medal.desc;
+      el.classList.add('show');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => el.classList.remove('show'), 4500);
+    }
+
+    function checkEndConditions() {
+      const calYear = state.startYearCal + state.year - 1;
+
+      if (!state.sandbox) {
+        if (state.water <= 0) {
+          return {
+            win: false,
+            pill: '💧 Colapso Hídrico',
+            title: 'A Reserva Hídrica Esgotou',
+            summary: `Em ${calYear}, a água da bacia acabou. Plante mais florestas na Serra e construa usinas de reúso na próxima tentativa!`,
+            sciTitle: '💡 Dica para Vencer',
+            sciBody: 'Manter a Floresta Nativa acima de 60% ativa os Rios Voadores e recarrega a represa todos os anos.'
+          };
+        }
+        if (state.econ <= -500) {
+          return {
+            win: false,
+            pill: '💸 Colapso Econômico',
+            title: 'Crise Financeira na Região',
+            summary: `Em ${calYear}, o déficit superou R$ 500M. Combine obras ecológicas com Agroflorestas e Parques Solares que geram renda contínua!`,
+            sciTitle: '💡 Dica para Vencer',
+            sciBody: 'Agroflorestas, Fazendas Verticais e Parques Solares geram receita anual sustentável.'
+          };
+        }
+        if (state.pop <= 0) {
+          return {
+            win: false,
+            pill: '📢 Colapso Social',
+            title: 'A População Pediu Mudança de Gestão',
+            summary: `Em ${calYear}, a aprovação popular caiu a 0%. Invista em Cidades-Esponja, transporte limpo e parques para deixar os cidadãos felizes!`,
+            sciTitle: '💡 Dica para Vencer',
+            sciBody: 'Cidades verdes com ar limpo e sombra mantêm as pessoinhas felizes e a aprovação popular elevada.'
+          };
+        }
+        if (state.temp >= 3.0) {
+          return {
+            win: false,
+            pill: '🔥 Colapso Climático',
+            title: 'Aquecimento Ultrapassou +3.0°C',
+            summary: `Em ${calYear}, a temperatura atingiu +${state.temp.toFixed(2)}°C, tornando as ondas de calor insustentáveis.`,
+            sciTitle: '💡 Dica para Vencer',
+            sciBody: 'Substitua Termelétricas por Energia Solar/Eólica e plante florestas que absorvem CO₂.'
+          };
+        }
+      }
+
+      if (state.year >= state.maxYears) {
+        const builtNames = state.lots.filter(l => l.structure).map(l => STRUCTURES[l.structure].short);
+        return {
+          win: true,
+          pill: `🎉 Vitória! 30 Anos Concluídos • ${state.unlockedMedals.length}/8 Medalhas`,
+          title: 'Parabéns! Você Conduziu a Bacia até 2056!',
+          summary: `Ao longo de 30 anos, você transformou a Bacia do Vale Verde com ${builtNames.length} infraestruturas (${[...new Set(builtNames)].join(', ') || 'natureza preservada'}), encerrando com ${state.socialStats.happyPct}% dos cidadãos felizes!`,
+          sciTitle: '🌍 O Legado das Suas Escolhas em 2056',
+          sciBody: `Você encerrou 2056 com Temperatura +${state.temp.toFixed(2)}°C, Reserva Hídrica ${Math.round(state.water)}%, Floresta Nativa ${Math.round(state.forest)}%, Aprovação Popular ${Math.round(state.pop)}% e ${state.unlockedMedals.length} medalha(s) conquistada(s)!`
+        };
+      }
+
+      return null;
+    }
+
+    function advanceYear() {
+      document.getElementById('reportModalWrap').classList.add('hidden');
+      const endRes = checkEndConditions();
+      if (endRes) {
+        state.gameOver = true;
+        if (endRes.win) SoundSystem.win();
+        else SoundSystem.lose();
+        showEndScreen(endRes);
+        return;
+      }
+
+      state.year += 1;
+      drawAnnualPolicies();
+      renderAll();
+    }
+
+    // 16. RENDERIZAÇÃO DA INTERFACE
+    function recordHistory() {
+      state.history.push({
+        year: state.year,
+        temp: state.temp,
+        water: state.water,
+        pop: state.pop,
+        risk: state.risk
+      });
+    }
+
+    function addLog(year, text, borderCls = '') {
+      const calYear = state.startYearCal + year - 1;
+      state.logs.unshift({ year, calYear, text, borderCls });
+      if (state.logs.length > 40) state.logs.pop();
+    }
+
+    function renderAll() {
+      renderSocialThermometer();
+      renderHUD();
+      renderCitizenInspector();
+      renderLotInspector();
+      renderMedals();
+      renderTelemetryChart('telemetrySvg');
+      renderLogs();
+      renderPolicyCards();
+    }
+
+    function renderSocialThermometer() {
+      if (!state.socialStats) return;
+      const { happyPct, neutralPct, stressedPct } = state.socialStats;
+      document.getElementById('totalCitizensCount').textContent = state.citizens.length;
+      document.getElementById('moodHappyPct').textContent = `😄 Felizes: ${happyPct}%`;
+      document.getElementById('moodNeutralPct').textContent = `😊 Tranquilos: ${neutralPct}%`;
+      document.getElementById('moodStressedPct').textContent = `🥵 Com Calor / Estressados: ${stressedPct}%`;
+
+      document.getElementById('segHappy').style.width = `${happyPct}%`;
+      document.getElementById('segNeutral').style.width = `${neutralPct}%`;
+      document.getElementById('segStressed').style.width = `${stressedPct}%`;
+    }
+
+    function renderCitizenInspector() {
+      const cit = state.citizens.find(c => c.id === selectedCitizenId) || state.citizens[0];
+      if (!cit) return;
+      document.getElementById('citMoodEmoji').textContent = cit.emoji;
+      document.getElementById('citName').textContent = `${cit.name} (${cit.age} anos)`;
+      document.getElementById('citRole').textContent = `${cit.role} • ${cit.placeLabel} (Casa #${cit.homeId})`;
+      document.getElementById('citThought').textContent = `"${cit.thought}"`;
+
+      const tempLabel = cit.localTemp >= 30.5 ? 'Calor Intenso' : cit.localTemp <= 27.2 ? 'Agradável' : 'Morno';
+      document.getElementById('citLocalTemp').innerHTML = `🌡️ Microclima local: <strong>${cit.localTemp}°C</strong> (${tempLabel})`;
+      document.getElementById('citLocalAir').innerHTML = `🍃 Ar: <strong>${cit.localAir}</strong>`;
+
+      const followBtn = document.getElementById('btnFollowCitizen');
+      followBtn.textContent = followCitizen ? '🎯 Seguindo no Mapa' : '👁️ Destacar no Mapa';
+      followBtn.classList.toggle('active-pill', followCitizen);
+    }
+
+    function setPill(elId, label, cls) {
+      const el = document.getElementById(elId);
+      el.textContent = label;
+      el.className = `status-pill ${cls}`;
+    }
+
+    function renderHUD() {
+      const calYear = state.startYearCal + state.year - 1;
+      const m = computeSystemMetrics();
+
+      document.getElementById('scenSubtitle').textContent = `${state.modeLabel} • Bacia do Vale Verde (${calYear})`;
+      document.getElementById('hudYear').textContent = `Ano ${state.year} / ${state.maxYears} (${calYear})`;
+      document.getElementById('policyTurnLabel').textContent = `Ano ${state.year} (${calYear})`;
+      document.getElementById('hudYearBar').style.width = `${(state.year / state.maxYears) * 100}%`;
+
+      document.getElementById('valTemp').textContent = `+${state.temp.toFixed(2)}°C`;
+      document.getElementById('metaTemp').innerHTML = `${state.co2.toFixed(0)} ppm CO₂<br>Ilha Calor: +${m.urbanHeatIsland}°C`;
+      const barT = document.getElementById('barTemp');
+      barT.style.width = `${clamp(((state.temp - 1.0) / 2.0) * 100, 8, 100)}%`;
+      if (state.temp <= 1.45) { setPill('pillTemp', 'Excelente', 'st-great'); barT.style.background = '#10b981'; }
+      else if (state.temp <= 1.9) { setPill('pillTemp', 'Estável', 'st-ok'); barT.style.background = '#38bdf8'; }
+      else if (state.temp <= 2.4) { setPill('pillTemp', 'Atenção', 'st-warn'); barT.style.background = '#f59e0b'; }
+      else { setPill('pillTemp', 'Crítico', 'st-crit'); barT.style.background = '#ef4444'; }
+      document.getElementById('cardTemp').classList.toggle('critical', !state.sandbox && state.temp >= 2.5);
+
+      document.getElementById('valWater').textContent = `${Math.round(state.water)}%`;
+      document.getElementById('metaWater').innerHTML = `Balanço: ${m.waterBalance >= 0 ? '+' : ''}${m.waterBalance}%/ano<br>Rios Voadores: ${state.forest >= 55 ? 'Ativos' : 'Fracos'}`;
+      const barW = document.getElementById('barWater');
+      barW.style.width = `${clamp(state.water, 0, 100)}%`;
+      if (state.water >= 65) { setPill('pillWater', 'Excelente', 'st-great'); barW.style.background = '#38bdf8'; }
+      else if (state.water >= 45) { setPill('pillWater', 'Estável', 'st-ok'); barW.style.background = '#38bdf8'; }
+      else if (state.water >= 25) { setPill('pillWater', 'Atenção', 'st-warn'); barW.style.background = '#f59e0b'; }
+      else { setPill('pillWater', 'Crítico', 'st-crit'); barW.style.background = '#ef4444'; }
+      document.getElementById('cardWater').classList.toggle('critical', !state.sandbox && state.water <= 22);
+
+      document.getElementById('valEcon').textContent = state.sandbox ? '∞ Livre' : `R$ ${Math.round(state.econ)}M`;
+      document.getElementById('metaEcon').innerHTML = `Renda: +R$ ${m.netGdp}M/ano<br>Energia: ${m.totalEnergy >= 0 ? '+' : ''}${m.totalEnergy} MW`;
+      const barE = document.getElementById('barEcon');
+      barE.style.width = state.sandbox ? '100%' : `${clamp(((state.econ + 500) / 950) * 100, 6, 100)}%`;
+      if (state.sandbox || state.econ >= 160) { setPill('pillEcon', 'Excelente', 'st-great'); barE.style.background = '#10b981'; }
+      else if (state.econ >= 60) { setPill('pillEcon', 'Estável', 'st-ok'); barE.style.background = '#38bdf8'; }
+      else if (state.econ >= 0) { setPill('pillEcon', 'Atenção', 'st-warn'); barE.style.background = '#f59e0b'; }
+      else { setPill('pillEcon', 'Crítico', 'st-crit'); barE.style.background = '#ef4444'; }
+
+      document.getElementById('valPop').textContent = `${Math.round(state.pop)}%`;
+      document.getElementById('metaPop').innerHTML = `Felizes: ${state.socialStats.happyPct}%<br>Ar: ${state.airPollution <= 22 ? 'Puro' : state.airPollution <= 45 ? 'Moderado' : 'Poluído'}`;
+      const barP = document.getElementById('barPop');
+      barP.style.width = `${clamp(state.pop, 0, 100)}%`;
+      if (state.pop >= 70) { setPill('pillPop', 'Excelente', 'st-great'); barP.style.background = '#a78bfa'; }
+      else if (state.pop >= 48) { setPill('pillPop', 'Estável', 'st-ok'); barP.style.background = '#a78bfa'; }
+      else if (state.pop >= 26) { setPill('pillPop', 'Atenção', 'st-warn'); barP.style.background = '#f59e0b'; }
+      else { setPill('pillPop', 'Crítico', 'st-crit'); barP.style.background = '#ef4444'; }
+      document.getElementById('cardPop').classList.toggle('critical', !state.sandbox && state.pop <= 22);
+
+      document.getElementById('valRisk').textContent = `${state.risk}%`;
+      document.getElementById('metaRisk').innerHTML = `Floresta: ${Math.round(state.forest)}%<br>Solo Permeável: ${100 - Math.round(state.impervious)}%`;
+      const barR = document.getElementById('barRisk');
+      barR.style.width = `${clamp(state.risk, 0, 100)}%`;
+      if (state.risk <= 25) { setPill('pillRisk', 'Baixo', 'st-great'); barR.style.background = '#10b981'; }
+      else if (state.risk <= 48) { setPill('pillRisk', 'Moderado', 'st-ok'); barR.style.background = '#38bdf8'; }
+      else if (state.risk <= 70) { setPill('pillRisk', 'Atenção', 'st-warn'); barR.style.background = '#f59e0b'; }
+      else { setPill('pillRisk', 'Alto', 'st-crit'); barR.style.background = '#ef4444'; }
+      document.getElementById('cardRisk').classList.toggle('critical', !state.sandbox && state.risk >= 74);
+    }
+
+    function renderLotInspector() {
+      const lot = state.lots.find(l => l.id === selectedLotId) || state.lots[0];
+      document.getElementById('lotTitle').textContent = lot.name;
+      document.getElementById('lotZoneTag').textContent = lot.zoneLabel;
+
+      const statusEl = document.getElementById('lotStatusText');
+      if (lot.structure) {
+        const cur = STRUCTURES[lot.structure];
+        statusEl.innerHTML = `Ativo aqui: <strong style="color:#6ee7b7;">${cur.icon} ${cur.name}</strong> — ${cur.naPratica}`;
+      } else {
+        statusEl.textContent = 'Terreno livre! Escolha uma das criações humanas abaixo para construir aqui:';
+      }
+
+      const compatible = Object.values(STRUCTURES).filter(s => s.zones.includes(lot.zone));
+      const container = document.getElementById('buildOptionsList');
+
+      let html = '';
+      if (lot.structure) {
+        const canDemo = state.sandbox || state.econ >= 8;
+        html += `
+          <div class="build-item current-installed">
+            <div class="build-item-top">
+              <span class="build-name">✅ Ativo: ${STRUCTURES[lot.structure].icon} ${STRUCTURES[lot.structure].name}</span>
+              <button type="button" class="btn-build btn-demolish" data-demo-lot="${lot.id}" ${canDemo ? '' : 'disabled'}>
+                Remover ${state.sandbox ? '(Grátis)' : '(-R$ 8M)'}
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      for (const st of compatible) {
+        if (lot.structure === st.id) continue;
+        const canBuild = state.sandbox || state.econ >= st.buildCost;
+        const badges = [];
+        if (st.gdpAnnual !== 0) badges.push({ t: `+💰 R$ ${st.gdpAnnual}M/ano`, c: 'mini-pos' });
+        if (st.waterUse !== 0) badges.push({ t: `${st.waterUse < 0 ? '+💧' : '-💧'} ${Math.abs(st.waterUse)}%/ano`, c: st.waterUse < 0 ? 'mini-pos' : 'mini-neg' });
+        if (st.co2Annual !== 0) badges.push({ t: `${st.co2Annual < 0 ? '-🌡️ Esfria' : '+🌡️ Esquenta'}`, c: st.co2Annual < 0 ? 'mini-pos' : 'mini-neg' });
+        if (st.energyOut !== 0) badges.push({ t: `${st.energyOut > 0 ? '+⚡' : '-⚡'} ${Math.abs(st.energyOut)} MW`, c: st.energyOut > 0 ? 'mini-pos' : 'mini-neu' });
+        if (st.popDelta !== 0) badges.push({ t: `+😊 ${st.popDelta}% Felicidade`, c: 'mini-pos' });
+
+        html += `
+          <div class="build-item">
+            <div class="build-item-top">
+              <span class="build-name">${st.icon} ${st.name}</span>
+              <span class="build-cost">${state.sandbox ? 'Grátis (Livre)' : `Custo: R$ ${st.buildCost}M`}</span>
+            </div>
+            <div class="na-pratica-box"><strong>Na prática:</strong> ${st.naPratica}</div>
+            <div class="build-stats">
+              ${badges.map(b => `<span class="mini-tag ${b.c}">${b.t}</span>`).join('')}
+            </div>
+            <button type="button" class="btn-build" data-build-lot="${lot.id}" data-struct="${st.id}" ${canBuild ? '' : 'disabled'}>
+              ${canBuild ? (lot.structure ? 'Transformar neste Projeto →' : 'Construir Aqui →') : 'Orçamento Insuficiente'}
+            </button>
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+    }
+
+    function renderMedals() {
+      document.getElementById('medalCount').textContent = state.unlockedMedals.length;
+      const grid = document.getElementById('medalsGrid');
+      grid.innerHTML = MEDALS.map(m => {
+        const unlocked = state.unlockedMedals.includes(m.id);
+        return `
+          <div class="medal-card ${unlocked ? 'unlocked' : ''}">
+            <div class="medal-card-ico">${unlocked ? m.icon : '🔒'}</div>
+            <div>
+              <strong>${m.title}</strong>
+              <span>${m.desc}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTelemetryChart(svgId) {
+      const svg = document.getElementById(svgId);
+      if (!svg) return;
+      const vb = svg.viewBox.baseVal;
+      const W = vb.width || 460;
+      const H = vb.height || 190;
+      const padL = 32, padR = 14, padT = 14, padB = 22;
+      const pW = W - padL - padR;
+      const pH = H - padT - padB;
+
+      let out = '';
+      for (let i = 0; i <= 4; i++) {
+        const y = padT + (pH * i) / 4;
+        out += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(148,163,184,0.15)" stroke-width="1" />`;
+        out += `<text x="${padL - 5}" y="${y + 3}" fill="#94a3b8" font-size="9" text-anchor="end">${100 - i * 25}%</text>`;
+      }
+
+      [1, 10, 20, 30].forEach(yr => {
+        const x = padL + ((yr - 1) / 29) * pW;
+        out += `<text x="${x}" y="${H - 5}" fill="#94a3b8" font-size="9" text-anchor="middle">${2025 + yr}</text>`;
+      });
+
+      const pts = state.history;
+      if (pts.length >= 1) {
+        const drawSeries = (fn, color) => {
+          const coords = pts.map(p => {
+            const x = padL + ((p.year - 1) / 29) * pW;
+            const norm = clamp(fn(p), 0, 100);
+            const y = padT + pH - (norm / 100) * pH;
+            return `${x.toFixed(1)},${y.toFixed(1)}`;
+          });
+          if (coords.length === 1) {
+            const [cx, cy] = coords[0].split(',');
+            return `<circle cx="${cx}" cy="${cy}" r="3.5" fill="${color}" />`;
+          }
+          return `<polyline fill="none" stroke="${color}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" points="${coords.join(' ')}" />`;
+        };
+
+        out += drawSeries(p => ((p.temp - 1.0) / 2.0) * 100, '#ef4444');
+        out += drawSeries(p => p.water, '#38bdf8');
+        out += drawSeries(p => p.pop, '#a78bfa');
+        out += drawSeries(p => p.risk, '#f59e0b');
+      }
+
+      svg.innerHTML = out;
+    }
+
+    function renderLogs() {
+      const logEl = document.getElementById('logStack');
+      logEl.innerHTML = state.logs.map(l => `
+        <div class="stack-item ${l.borderCls}">
+          <strong style="color:var(--sky);">[${l.calYear}]</strong> ${l.text}
+        </div>
+      `).join('');
+    }
+
+    function renderPolicyCards() {
+      const grid = document.getElementById('policiesGrid');
+      grid.innerHTML = state.choices.map((p, idx) => {
+        const canAfford = state.sandbox || p.cost <= state.econ;
+        let costTxt = state.sandbox ? 'Modo Livre' : 'Grátis (R$ 0M)';
+        let costCls = 'zero';
+        if (!state.sandbox) {
+          if (p.cost > 0) { costTxt = `Custo: -R$ ${p.cost}M`; costCls = 'out'; }
+          else if (p.cost < 0) { costTxt = `Receita: +R$ ${Math.abs(p.cost)}M`; costCls = 'in'; }
+        }
+
+        const imm = p.imm || {};
+        const badges = [];
+        if (imm.econ && !state.sandbox) badges.push({ t: `${imm.econ > 0 ? '+💰' : '-💰'} R$ ${Math.abs(imm.econ)}M`, c: imm.econ > 0 ? 'mini-pos' : 'mini-neg' });
+        if (imm.water) badges.push({ t: `${imm.water > 0 ? '+💧' : '-💧'} ${Math.abs(imm.water)}% Água`, c: imm.water > 0 ? 'mini-pos' : 'mini-neg' });
+        if (imm.co2) badges.push({ t: `${imm.co2 < 0 ? '-🌡️ Esfria' : '+🌡️ Esquenta'}`, c: imm.co2 < 0 ? 'mini-pos' : 'mini-neg' });
+        if (imm.pop) badges.push({ t: `+😊 ${imm.pop}% Felicidade`, c: 'mini-pos' });
+        if (imm.forest) badges.push({ t: `+🌲 ${imm.forest}% Floresta`, c: 'mini-pos' });
+        if (imm.impervious) badges.push({ t: `-🏙️ ${Math.abs(imm.impervious)}% Asfalto`, c: 'mini-pos' });
+        if (imm.disasterShield) badges.push({ t: `+🛡️ ${imm.disasterShield}% Proteção`, c: 'mini-neu' });
+
+        return `
+          <article class="p-card ${canAfford ? '' : 'locked'}">
+            <div>
+              <div class="p-top">
+                <span class="p-cat">${p.cat}</span>
+                <span class="p-cost ${costCls}">${costTxt}</span>
+              </div>
+              <h3 class="p-title">${p.title}</h3>
+              <p class="p-desc">${p.desc}</p>
+              <div class="p-effects">
+                <div style="font-size:0.72rem; color:#bae6fd;"><strong>Na prática:</strong> ${p.naPratica}</div>
+                <div class="p-badges">
+                  ${badges.map(b => `<span class="mini-tag ${b.c}">${b.t}</span>`).join('')}
+                </div>
+                ${p.delayed ? `<div class="p-delayed">⏳ <strong>Nos próximos anos:</strong> ${p.delayed.note}</div>` : ''}
+              </div>
+            </div>
+            <button type="button" class="btn-enact" data-pol-idx="${idx}" ${canAfford ? '' : 'disabled'}>
+              ${canAfford ? 'Escolher Esta Ação & Avançar Ano →' : 'Orçamento Insuficiente'}
+            </button>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function openReportModal(outcome) {
+      const wrap = document.getElementById('reportModalWrap');
+      const card = document.getElementById('reportModalCard');
+      const calYear = state.startYearCal + state.year - 1;
+
+      card.className = `report-modal ${outcome.template.extreme ? 'extreme' : 'calm'}`;
+      document.getElementById('repIcon').textContent = outcome.template.icon;
+      const tagEl = document.getElementById('repTag');
+      tagEl.textContent = `${outcome.template.tag} • Ano ${state.year} (${calYear})`;
+      tagEl.style.color = outcome.template.extreme ? '#fca5a5' : '#6ee7b7';
+
+      document.getElementById('repTitle').textContent = outcome.template.title;
+      document.getElementById('repNarrative').textContent = outcome.narrative;
+      document.getElementById('repImpacts').innerHTML = outcome.impacts.map(i =>
+        `<span class="mini-tag ${i.cls}" style="font-size:0.79rem; padding:4px 9px;">${i.text}</span>`
+      ).join('');
+
+      const diagEl = document.getElementById('repDiagnosis');
+      diagEl.className = `diag-box ${outcome.diagnosisGood ? 'good' : ''}`;
+      diagEl.textContent = outcome.diagnosis;
+
+      document.getElementById('repScience').textContent = outcome.template.science;
+
+      document.getElementById('btnNextTurn').textContent = state.year >= state.maxYears
+        ? 'Ver Comemoração Final (2056) →'
+        : `Continuar para o Ano ${state.year + 1} (${calYear + 1}) →`;
+
+      wrap.classList.remove('hidden');
+    }
+
+    function showEndScreen(res) {
+      const endOv = document.getElementById('endOverlay');
+      const pill = document.getElementById('endPill');
+      pill.textContent = res.pill;
+      pill.style.background = res.win ? 'rgba(16,185,129,0.2)' : 'rgba(239,68,68,0.2)';
+      pill.style.color = res.win ? '#6ee7b7' : '#fca5a5';
+
+      document.getElementById('endTitle').textContent = res.title;
+      document.getElementById('endSummary').textContent = res.summary;
+      document.getElementById('endSciTitle').textContent = res.sciTitle;
+      document.getElementById('endSciBody').textContent = res.sciBody;
+
+      document.getElementById('endKpisGrid').innerHTML = `
+        <div class="end-kpi"><strong style="color:#f87171;">+${state.temp.toFixed(2)}°C</strong><span>Temp. Final</span></div>
+        <div class="end-kpi"><strong style="color:#38bdf8;">${Math.round(state.water)}%</strong><span>Reserva Hídrica</span></div>
+        <div class="end-kpi"><strong style="color:#34d399;">${state.sandbox ? '∞' : `R$ ${Math.round(state.econ)}M`}</strong><span>Orçamento</span></div>
+        <div class="end-kpi"><strong style="color:#c4b5fd;">${Math.round(state.pop)}%</strong><span>Aprovação</span></div>
+        <div class="end-kpi"><strong style="color:#10b981;">${state.socialStats.happyPct}%</strong><span>Cidadãos Felizes</span></div>
+        <div class="end-kpi"><strong style="color:#fbbf24;">${state.unlockedMedals.length}/8</strong><span>Medalhas</span></div>
+      `;
+
+      endOv.classList.remove('hidden');
+      renderTelemetryChart('endTelemetrySvg');
+    }
+
+    function triggerCanvasShake() {
+      const box = document.getElementById('canvasContainer');
+      box.classList.remove('shake');
+      void box.offsetWidth;
+      box.classList.add('shake');
+    }
+
+    // 17. MAPA INTERATIVO VIVO COM PESSOINHAS ANIMADAS, VEÍCULOS E CLIMA (HTML5 CANVAS)
+    const CanvasRenderer = (() => {
+      let canvas, ctx;
+      let width = 840, height = 490;
+      let tick = 0;
+
+      const particles = Array.from({ length: 65 }, (_, i) => ({
+        speed: 0.0016 + Math.random() * 0.0022,
+        phase: Math.random() * Math.PI * 2,
+        idx: i
+      }));
+
+      const birds = Array.from({ length: 7 }, (_, i) => ({
+        x: 0.08 + i * 0.04,
+        y: 0.25 + (i % 3) * 0.06,
+        sp: 0.0007 + (i % 3) * 0.0003,
+        phase: i * 1.3
+      }));
+
+      // Veículos nas avenidas da cidade (transformam-se em ônibus elétricos e bicicletas com energia limpa!)
+      const vehicles = [
+        { axis: 'h', line: 0.54, pos: 0.68, dir: 1, speed: 0.0012, color: '#38bdf8' },
+        { axis: 'h', line: 0.74, pos: 0.94, dir: -1, speed: 0.0010, color: '#f59e0b' },
+        { axis: 'v', line: 0.79, pos: 0.30, dir: 1, speed: 0.0011, color: '#10b981' },
+        { axis: 'v', line: 0.79, pos: 0.85, dir: -1, speed: 0.0009, color: '#a78bfa' }
+      ];
+
+      function init() {
+        canvas = document.getElementById('worldCanvas');
+        ctx = canvas.getContext('2d');
+        resize();
+        window.addEventListener('resize', resize);
+
+        canvas.addEventListener('click', (e) => {
+          SoundSystem.unlock();
+          const rect = canvas.getBoundingClientRect();
+          const cx = (e.clientX - rect.left) / rect.width;
+          const cy = (e.clientY - rect.top) / rect.height;
+
+          // 1. Verifica primeiro se clicou em alguma pessoinha!
+          let closestCit = null;
+          let minCitDist = 0.036;
+          for (const c of state.citizens) {
+            const d = Math.hypot(cx - c.x, cy - c.y);
+            if (d < minCitDist) {
+              minCitDist = d;
+              closestCit = c;
+            }
+          }
+
+          if (closestCit) {
+            SoundSystem.popCitizen();
+            selectedCitizenId = closestCit.id;
+            followCitizen = true;
+            updateAllCitizensNow();
+            renderCitizenInspector();
+            return;
+          }
+
+          // 2. Verifica se clicou em algum lote de engenharia
+          let closestLot = null;
+          let minLotDist = 0.075;
+          for (const lot of state.lots) {
+            const d = Math.hypot(cx - lot.x, cy - lot.y);
+            if (d < minLotDist) {
+              minLotDist = d;
+              closestLot = lot;
+            }
+          }
+
+          if (closestLot) {
+            SoundSystem.click();
+            selectedLotId = closestLot.id;
+            renderLotInspector();
+            document.querySelectorAll('#rightTabs .rtab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.rtab-pane').forEach(p => p.classList.remove('active'));
+            document.querySelector('[data-rtab="paneEngineering"]').classList.add('active');
+            document.getElementById('paneEngineering').classList.add('active');
+          }
+        });
+
+        requestAnimationFrame(loop);
+      }
+
+      function resize() {
+        if (!canvas) return;
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = Math.max(320, rect.width);
+        height = Math.max(240, rect.height);
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function loop() {
+        tick += 1;
+        if (state && state.lots) {
+          stepCitizensSimulation();
+          drawScene();
+        }
+        requestAnimationFrame(loop);
+      }
+
+      // Movimento autônomo realista das pessoinhas + busca por sombra no calor
+      function stepCitizensSimulation() {
+        const m = computeSystemMetrics();
+        const greenLots = state.lots.filter(l => ['sponge_city', 'reforestation', 'agroforestry'].includes(l.structure));
+
+        for (let i = 0; i < state.citizens.length; i++) {
+          const c = state.citizens[i];
+          c.walkPhase += 0.14;
+
+          // Atualiza o microclima do cidadão a cada 25 frames para manter leveza e realismo
+          if ((tick + i) % 25 === 0) {
+            evaluateCitizenMicroclimate(c, m);
+            if (c.id === selectedCitizenId) renderCitizenInspector();
+          }
+
+          // Se estiver com muito calor, redireciona o destino para o parque/Cidade-Esponja mais próximo!
+          if (c.seekingShade && greenLots.length > 0) {
+            const bestPark = greenLots[i % greenLots.length];
+            c.targetX = bestPark.x + ((i % 3) - 1) * 0.025;
+            c.targetY = bestPark.y + (((i + 1) % 3) - 1) * 0.025;
+            c.placeLabel = "Buscando Sombra";
+          }
+
+          const dx = c.targetX - c.x;
+          const dy = c.targetY - c.y;
+          const dist = Math.hypot(dx, dy);
+
+          if (dist < 0.012) {
+            // Escolhe próximo destino: pode ser um waypoint ou voltar para casa
+            if (Math.random() > 0.7) {
+              c.targetX = c.homeX;
+              c.targetY = c.homeY;
+              c.placeLabel = 'Em Casa';
+            } else {
+              const nextWp = WAYPOINTS[(i * 7 + Math.floor(tick / 120) + Math.floor(Math.random() * 4)) % WAYPOINTS.length];
+              c.targetX = nextWp.x + (Math.random() - 0.5) * 0.05;
+              c.targetY = nextWp.y + (Math.random() - 0.5) * 0.05;
+              c.placeLabel = nextWp.label;
+            }
+          } else {
+            c.x += (dx / dist) * c.speed;
+            c.y += (dy / dist) * c.speed;
+            c.dir = dx > 0 ? 1 : -1;
+          }
+        }
+      }
+
+      function drawScene() {
+        const w = canvas.width;
+        const h = canvas.height;
+        const wt = state.weatherEffect && state.weatherEffect.timer > 0 ? state.weatherEffect.type : 'calm';
+
+        ctx.clearRect(0, 0, w, h);
+
+        if (activeLayer === 'realistic' || activeLayer === 'hydro') {
+          // Fundo
+          ctx.fillStyle = '#08111c';
+          ctx.fillRect(0, 0, w, h);
+          
+          // Rio
+          ctx.fillStyle = '#0284c7';
+          ctx.beginPath();
+          ctx.moveTo(w * 0.35, h);
+          ctx.quadraticCurveTo(w * 0.38, h * 0.5, w * 0.45, 0);
+          ctx.lineTo(w * 0.55, 0);
+          ctx.quadraticCurveTo(w * 0.48, h * 0.5, w * 0.45, h);
+          ctx.fill();
+
+          // Desenha Casas Orgânicas da Cidade
+          if (state.houses) {
+            for (const house of state.houses) {
+              const hx = house.x * w;
+              const hy = house.y * h;
+              if (house.style === 'eco') {
+                ctx.fillStyle = '#10b981';
+              } else if (house.style === 'sprawl') {
+                ctx.fillStyle = '#475569';
+              } else {
+                ctx.fillStyle = '#8b5cf6';
+              }
+              ctx.fillRect(hx - 4, hy - 4, 8, 8);
+              ctx.fillStyle = '#cbd5e1';
+              ctx.fillRect(hx - 3, hy + 4, 6, 3);
+            }
+          }
+        }
+
+        // Desenhar Lotes e construções
+        for (const lot of state.lots) {
+          const lx = lot.x * w;
+          const ly = lot.y * h;
+          const isSelected = selectedLotId === lot.id;
+
+          if (lot.structure) {
+            const st = STRUCTURES[lot.structure];
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = '22px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(st.icon, lx, ly);
+
+            if (isSelected) {
+               ctx.strokeStyle = '#38bdf8';
+               ctx.lineWidth = 2;
+               ctx.beginPath();
+               ctx.arc(lx, ly, 18, 0, Math.PI * 2);
+               ctx.stroke();
+            }
+          } else {
+            const pulseR = 12 + Math.sin(tick * 0.07 + lot.id) * 1.5;
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+            ctx.strokeStyle = isSelected ? '#38bdf8' : 'rgba(110, 231, 183, 0.75)';
+            ctx.setLineDash([3, 3]);
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(lx, ly, pulseR, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = '#6ee7b7';
+            ctx.font = 'bold 14px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('+', lx, ly);
+          }
+        }
+
+        // Desenho das Pessoinhas
+        drawCitizens(w, h, wt);
+
+        // Sobreposição de Camadas Científicas & Clima
+        if (activeLayer === 'thermal') drawThermalLayer(w, h);
+        else if (activeLayer === 'carbon') drawCarbonLayer(w, h);
+        else if (activeLayer === 'hydro') drawHydroLayer(w, h);
+        else drawWeatherEffects(w, h);
+      }
+
+      function drawCitizens(w, h, weatherType) {
+        const sorted = [...state.citizens].sort((a, b) => a.y - b.y);
+
+        for (const c of sorted) {
+          const px = c.x * w;
+          const py = c.y * h;
+          const isFollowed = followCitizen && c.id === selectedCitizenId;
+          const scale = c.ageGroup === 'child' ? 0.84 : 1.0;
+          const swing = Math.sin(c.walkPhase) * 3.2 * scale;
+
+          if (isFollowed) {
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.ellipse(px, py + 7 * scale, 11 + Math.sin(tick * 0.12) * 2, 5, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+          ctx.beginPath();
+          ctx.ellipse(px, py + 7 * scale, 5 * scale, 2.2 * scale, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = c.pants;
+          ctx.lineWidth = 2.2 * scale;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(px - 1.5 * scale, py + 1 * scale);
+          ctx.lineTo(px - 1.5 * scale + swing, py + 6.5 * scale);
+          ctx.moveTo(px + 1.5 * scale, py + 1 * scale);
+          ctx.lineTo(px + 1.5 * scale - swing, py + 6.5 * scale);
+          ctx.stroke();
+
+          ctx.fillStyle = c.shirt;
+          ctx.beginPath();
+          ctx.roundRect(px - 3.6 * scale, py - 5.5 * scale, 7.2 * scale, 7 * scale, 2);
+          ctx.fill();
+
+          ctx.strokeStyle = c.skin;
+          ctx.lineWidth = 1.8 * scale;
+          ctx.beginPath();
+          ctx.moveTo(px - 3.8 * scale, py - 4.5 * scale);
+          ctx.lineTo(px - 4.8 * scale - swing * 0.7, py + 0.5 * scale);
+          ctx.moveTo(px + 3.8 * scale, py - 4.5 * scale);
+          ctx.lineTo(px + 4.8 * scale + swing * 0.7, py + 0.5 * scale);
+          ctx.stroke();
+
+          const headY = py - 9.2 * scale;
+          const headR = 3.8 * scale;
+          ctx.fillStyle = c.skin;
+          ctx.beginPath();
+          ctx.arc(px, headY, headR, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (c.hat) {
+            ctx.fillStyle = c.hat;
+            ctx.beginPath();
+            ctx.ellipse(px, headY - headR * 0.75, headR * 1.45, headR * 0.45, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillRect(px - headR * 0.8, headY - headR * 1.3, headR * 1.6, headR * 0.65);
+          } else {
+            ctx.fillStyle = c.hair;
+            ctx.beginPath();
+            ctx.arc(px, headY - 0.5, headR, Math.PI, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(px - 1.6 * scale, headY - 0.6 * scale, 1.1 * scale, 1.1 * scale);
+          ctx.fillRect(px + 0.6 * scale, headY - 0.6 * scale, 1.1 * scale, 1.1 * scale);
+
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          if (c.mood === 'happy' || c.mood === 'celebrating' || c.mood === 'umbrella_ok') {
+            ctx.arc(px, headY + 0.6 * scale, 1.6 * scale, 0.15 * Math.PI, 0.85 * Math.PI);
+          } else if (c.mood === 'hot' || c.mood === 'stressed' || c.mood === 'smoke') {
+            ctx.arc(px, headY + 2.3 * scale, 1.5 * scale, 1.15 * Math.PI, 1.85 * Math.PI);
+          } else {
+            ctx.moveTo(px - 1.3 * scale, headY + 1.5 * scale);
+            ctx.lineTo(px + 1.3 * scale, headY + 1.5 * scale);
+          }
+          ctx.stroke();
+
+          if (weatherType === 'storm') {
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(px + 4 * scale, py - 2 * scale);
+            ctx.lineTo(px + 4 * scale, headY - 9 * scale);
+            ctx.stroke();
+
+            ctx.fillStyle = c.umbrellaColor;
+            ctx.beginPath();
+            ctx.arc(px + 2 * scale, headY - 8.5 * scale, 8.5 * scale, Math.PI, Math.PI * 2);
+            ctx.fill();
+          }
+
+          const showBubble =
+            bubbleMode === 'all' ||
+            isFollowed ||
+            (bubbleMode === 'auto' && (c.id % 4 === 0 || c.mood === 'hot' || c.mood === 'smoke' || c.mood === 'celebrating'));
+
+          if (showBubble) {
+            const bx = px;
+            const by = headY - (weatherType === 'storm' ? 18 : 13) * scale + Math.sin(tick * 0.08 + c.id) * 1.2;
+
+            ctx.fillStyle = isFollowed ? 'rgba(14, 165, 233, 0.95)' : 'rgba(15, 23, 42, 0.88)';
+            ctx.strokeStyle = isFollowed ? '#f8fafc' : 'rgba(148, 163, 184, 0.45)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.arc(bx, by, 7.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.font = '10px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(c.emoji, bx, by + 0.5);
+          }
+        }
+      }
+
+      function drawThermalLayer(w, h) {
+        ctx.fillStyle = '#1a2639';
+        ctx.fillRect(0, 0, w, h);
+
+        for (const lot of state.lots) {
+          const lx = lot.x * w;
+          const ly = lot.y * h;
+          if (lot.structure) {
+            const st = STRUCTURES[lot.structure];
+            const heatR = 40 + Math.abs(st.localHeat) * 20;
+            const grad = ctx.createRadialGradient(lx, ly, 10, lx, ly, heatR);
+            if (st.localHeat > 0) {
+              grad.addColorStop(0, 'rgba(239, 68, 68, 0.4)');
+              grad.addColorStop(1, 'rgba(239, 68, 68, 0)');
+            } else if (st.localHeat < 0) {
+              grad.addColorStop(0, 'rgba(56, 189, 248, 0.4)');
+              grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+            } else {
+              grad.addColorStop(0, 'rgba(16, 185, 129, 0.2)');
+              grad.addColorStop(1, 'rgba(16, 185, 129, 0)');
+            }
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(lx, ly, heatR, 0, Math.PI*2);
+            ctx.fill();
+          }
+        }
+      }
+
+      function drawCarbonLayer(w, h) {
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.7)';
+        ctx.fillRect(0, 0, w, h);
+
+        for (const lot of state.lots) {
+          if (!lot.structure) continue;
+          const st = STRUCTURES[lot.structure];
+          const lx = lot.x * w;
+          const ly = lot.y * h;
+
+          if (st.co2Annual > 0) {
+            for(let i=0; i<3; i++) {
+               const py = ly - 10 - ((tick + i*15) % 40);
+               const alpha = 1 - ((tick + i*15) % 40) / 40;
+               ctx.fillStyle = `rgba(239, 68, 68, ${alpha})`;
+               ctx.beginPath();
+               ctx.arc(lx, py, 6 + i, 0, Math.PI * 2);
+               ctx.fill();
+            }
+          } else if (st.co2Annual < 0) {
+            for(let i=0; i<3; i++) {
+               const py = ly + 10 + ((tick + i*15) % 30);
+               const alpha = 1 - ((tick + i*15) % 30) / 30;
+               ctx.fillStyle = `rgba(16, 185, 129, ${alpha})`;
+               ctx.beginPath();
+               ctx.arc(lx, py, 5, 0, Math.PI * 2);
+               ctx.fill();
+            }
+          }
+        }
+      }
+
+      function drawHydroLayer(w, h) {
+        ctx.fillStyle = 'rgba(2, 132, 199, 0.15)';
+        ctx.fillRect(0, 0, w, h);
+        
+        if (state.forest >= 55) {
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.5)';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([5, 10]);
+          ctx.lineDashOffset = -tick * 0.5;
+          ctx.beginPath();
+          ctx.moveTo(w * 0.15, h * 0.2);
+          ctx.quadraticCurveTo(w * 0.4, h * 0.1, w * 0.6, h * 0.4);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+      }
+
+      function drawWeatherEffects(w, h) {
+        if (!state.weatherEffect || state.weatherEffect.timer <= 0) return;
+        state.weatherEffect.timer -= 1;
+        const wt = state.weatherEffect.type;
+        
+        if (wt === 'rainbow') {
+          const colors = ['rgba(239,68,68,0.15)', 'rgba(245,158,11,0.15)', 'rgba(250,204,21,0.15)', 'rgba(16,185,129,0.15)', 'rgba(56,189,248,0.15)', 'rgba(167,139,250,0.15)'];
+          colors.forEach((col, i) => {
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.arc(w * 0.36, h * 0.52, w * 0.24 - i * 5, Math.PI * 1.05, Math.PI * 1.95);
+            ctx.stroke();
+          });
+        } else if (wt === 'storm') {
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.25)';
+          ctx.fillRect(0, 0, w, h);
+          ctx.strokeStyle = 'rgba(125, 211, 252, 0.5)';
+          ctx.lineWidth = 1;
+          for (let i = 0; i < 40; i++) {
+            const rx = ((i * 73 + tick * 7) % w);
+            const ry = ((i * 41 + tick * 14) % h);
+            ctx.beginPath();
+            ctx.moveTo(rx, ry);
+            ctx.lineTo(rx - 4, ry + 12);
+            ctx.stroke();
+          }
+        } else if (wt === 'heatwave' || wt === 'drought') {
+          ctx.fillStyle = 'rgba(245, 158, 11, 0.12)';
+          ctx.fillRect(0, 0, w, h);
+        }
+      }
+
+      return { init };
+    })();
+
+    // 18. INICIALIZAÇÃO DE EVENTOS
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('#modeSelector .mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          SoundSystem.unlock();
+          SoundSystem.click();
+          document.querySelectorAll('#modeSelector .mode-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          selectedMode = btn.dataset.mode;
+        });
+      });
+
+      document.getElementById('btnStart').addEventListener('click', () => {
+        SoundSystem.unlock();
+        SoundSystem.click();
+        document.getElementById('startOverlay').classList.add('hidden');
+        gaiaStep = 0;
+        document.getElementById('gaiaBanner').classList.remove('hidden');
+        updateGaiaBanner();
+        initSimulation();
+      });
+
+      document.getElementById('btnReset').addEventListener('click', () => {
+        SoundSystem.click();
+        document.getElementById('startOverlay').classList.remove('hidden');
+      });
+
+      document.getElementById('btnRestartFinal').addEventListener('click', () => {
+        SoundSystem.click();
+        document.getElementById('endOverlay').classList.add('hidden');
+        document.getElementById('startOverlay').classList.remove('hidden');
+      });
+
+      document.getElementById('btnMusic').addEventListener('click', (e) => {
+        const on = SoundSystem.toggleMusic();
+        e.currentTarget.textContent = on ? '🎵 Música: On' : '🎵 Música: Off';
+        e.currentTarget.classList.toggle('active-pill', on);
+      });
+
+      document.getElementById('btnSfx').addEventListener('click', (e) => {
+        const on = SoundSystem.toggleSfx();
+        e.currentTarget.textContent = on ? '🔊 Efeitos: On' : '🔇 Efeitos: Off';
+        e.currentTarget.classList.toggle('active-pill', on);
+        if (on) SoundSystem.click();
+      });
+
+      document.getElementById('volSlider').addEventListener('input', (e) => {
+        SoundSystem.setVolume(Number(e.target.value));
+      });
+
+      document.getElementById('btnFollowCitizen').addEventListener('click', () => {
+        SoundSystem.click();
+        followCitizen = !followCitizen;
+        renderCitizenInspector();
+      });
+
+      document.getElementById('bubbleModeSelect').addEventListener('change', (e) => {
+        SoundSystem.click();
+        bubbleMode = e.target.value;
+      });
+
+      function updateGaiaBanner() {
+        const t = GAIA_TIPS[gaiaStep];
+        document.getElementById('gaiaStepTitle').textContent = t.title;
+        document.getElementById('gaiaStepDesc').textContent = t.desc;
+        document.getElementById('btnGaiaNext').textContent = gaiaStep < 2 ? 'Próxima Dica →' : 'Concluir Dicas ✓';
+      }
+
+      document.getElementById('btnGaiaNext').addEventListener('click', () => {
+        SoundSystem.click();
+        if (gaiaStep < 2) {
+          gaiaStep += 1;
+          updateGaiaBanner();
+        } else {
+          document.getElementById('gaiaBanner').classList.add('hidden');
+        }
+      });
+
+      document.getElementById('btnGaiaSkip').addEventListener('click', () => {
+        SoundSystem.click();
+        document.getElementById('gaiaBanner').classList.add('hidden');
+      });
+
+      const layerCaptions = {
+        realistic: ['🌍 Visão Realista do Território', 'Clique nas pessoinhas para ouvir seus pensamentos ou nos círculos [+] para construir!'],
+        thermal: ['🌡️ Mapa Térmico (°C)', 'Veja as Ilhas de Calor vermelhas no asfalto e as pessoinhas caminhando em busca da sombra azul/verde dos parques!'],
+        hydro: ['💧 Ciclo Hídrico & Rios Voadores', 'As gotas azuis mostram a umidade das árvores viajando pelo céu para regar as lavouras e a represa!'],
+        carbon: ['☁️ Balanço de Carbono (CO₂)', 'Bolhas vermelhas: poluição que esquenta o planeta. Bolhas verdes: florestas e torres limpando o ar.']
+      };
+
+      document.querySelectorAll('#layerButtons .layer-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          SoundSystem.click();
+          document.querySelectorAll('#layerButtons .layer-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeLayer = btn.dataset.layer;
+          document.getElementById('layerCaptionTitle').textContent = layerCaptions[activeLayer][0];
+          document.getElementById('layerCaptionDesc').textContent = layerCaptions[activeLayer][1];
+        });
+      });
+
+      document.querySelectorAll('#rightTabs .rtab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          SoundSystem.click();
+          document.querySelectorAll('#rightTabs .rtab-btn').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.rtab-pane').forEach(p => p.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById(btn.dataset.rtab).classList.add('active');
+        });
+      });
+
+      document.getElementById('buildOptionsList').addEventListener('click', (e) => {
+        const buildBtn = e.target.closest('[data-build-lot]');
+        if (buildBtn && !buildBtn.disabled) {
+          constructOnLot(Number(buildBtn.dataset.buildLot), buildBtn.dataset.struct);
+          return;
+        }
+        const demoBtn = e.target.closest('[data-demo-lot]');
+        if (demoBtn && !demoBtn.disabled) {
+          demolishLot(Number(demoBtn.dataset.demoLot));
+        }
+      });
+
+      document.getElementById('policiesGrid').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-pol-idx]');
+        if (btn && !btn.disabled) {
+          enactPolicy(Number(btn.dataset.polIdx));
+        }
+      });
+
+      document.getElementById('btnNextTurn').addEventListener('click', () => {
+        SoundSystem.click();
+        advanceYear();
+      });
+
+      initSimulation();
+      CanvasRenderer.init();
+    });
+  </script>
+</body>
+</html>
